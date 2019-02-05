@@ -17,6 +17,21 @@
 		zephyr,sram = &sram0;
 		zephyr,flash = &flash0;
 	};
+
+	leds {
+		compatible = "gpio-leds";
+		green_led: led_0 {
+			gpios = <&gpioa 6 GPIO_INT_ACTIVE_HIGH>;
+		};
+		red_led: led_1 {
+			gpios = <&gpioa 5 GPIO_INT_ACTIVE_HIGH>;
+		};
+	};
+
+	aliases {
+		green-led = &green_led;
+		red-led = &red_led;
+	};
 };
 
 &usart2 {
