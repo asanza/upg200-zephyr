@@ -1,0 +1,9 @@
+# Kconfig - STM32F107RC Pulsegen board configuration
+#
+# Copyright (c) 2018 Diego Asanza
+#
+# SPDX-License-Identifier: Apache-2.0
+
+if BOARD_PULSEGEN
+
+endif # BOARD_PULSEGEN
