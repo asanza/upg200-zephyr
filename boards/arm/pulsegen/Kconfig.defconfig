@@ -5,7 +5,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
-if BOARD_NUCLEO_F107XC
+if BOARD_PULSEGEN
 
 config BOARD
 	default "pulsegen"
@@ -17,13 +17,6 @@ config UART_2
 
 endif # UART_CONSOLE
 
-if PWM
-
-config PWM_STM32_1
-	default y
-
-endif # PWM
-
 if SPI
 
 config SPI_1
@@ -34,4 +27,4 @@ config SPI_2
 
 endif
 
-endif # BOARD_NUCLEO_F103RB
+endif # BOARD_PULSEGEN
