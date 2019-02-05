@@ -6,8 +6,8 @@ toolchain:
   - zephyr
   - gnuarmemb
   - xtools
-ram: 20
-flash: 128
+ram: 64
+flash: 256
 supported:
   - gpio
   - spi

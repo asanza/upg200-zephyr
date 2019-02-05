@@ -5,11 +5,11 @@
  */
 
 /dts-v1/;
-#include <st/f1/stm32f103Xb.dtsi>
+#include <st/f1/stm32f107Xc.dtsi>
 
 / {
-	model = "STMicroelectronics STM32F103RB-NUCLEO board";
-	compatible = "st,stm32f103rb-nucleo", "st,stm32f103rb";
+	model = "Advanced micro devices PULSEGEN";
+	compatible = "st,stm32f107rc";
 
 	chosen {
 		zephyr,console = &usart2;
@@ -59,11 +59,7 @@
 	pinctrl-names = "default";
 };
 
-arduino_spi: &spi1 {
-      status = "ok";
-};
-
-&spi2 {
+&spi1 {
       status = "ok";
 };
 
