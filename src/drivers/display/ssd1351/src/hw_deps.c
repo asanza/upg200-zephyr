@@ -1,4 +1,6 @@
-#include <kernel.h>
+#include <zephyr.h>
+#include <device.h>
+#include <gpio.h>
 #include "stm32f1xx_hal.h"
 #include "stm32f1xx_hal_rcc.h"
 #include "stm32f1xx_hal_gpio.h"
@@ -30,21 +32,42 @@ void SSD1351_write_data(unsigned char Data)
 }
 
 void SSD1351_hw_init( void ) {
-    GPIO_InitTypeDef cfg;
 
- 	cfg.Mode = GPIO_MODE_OUTPUT_PP;
- 	cfg.Pull = GPIO_NOPULL;
- 	cfg.Speed = GPIO_SPEED_FREQ_HIGH;
+   struct device *displ_port;
 
- 	cfg.Pin  = DISPL_DAT | DISPL_VDIO | DISPL_RW | DISPL_ERD | DISPL_RES;
- 	cfg.Pin |= DISPL_DC | DISPL_CS;
+   displ_port = device_get_binding(DISPL_DAT_GPIO_CONTROLLER_0);
+   
+   gpio_pin_configure(displ_port, DISPL_DAT_GPIO_PIN_0 , GPIO_DIR_OUT );
+   gpio_pin_configure(displ_port, DISPL_DAT_GPIO_PIN_1 , GPIO_DIR_OUT );
+   gpio_pin_configure(displ_port, DISPL_DAT_GPIO_PIN_2 , GPIO_DIR_OUT );
+   gpio_pin_configure(displ_port, DISPL_DAT_GPIO_PIN_3 , GPIO_DIR_OUT );
+   gpio_pin_configure(displ_port, DISPL_DAT_GPIO_PIN_4 , GPIO_DIR_OUT );
+   gpio_pin_configure(displ_port, DISPL_DAT_GPIO_PIN_5 , GPIO_DIR_OUT );
+   gpio_pin_configure(displ_port, DISPL_DAT_GPIO_PIN_6 , GPIO_DIR_OUT );
+   gpio_pin_configure(displ_port, DISPL_DAT_GPIO_PIN_7 , GPIO_DIR_OUT );
+   gpio_pin_configure(displ_port, DISPL_DAT_GPIO_PIN_8 , GPIO_DIR_OUT );
+   gpio_pin_configure(displ_port, DISPL_DAT_GPIO_PIN_9 , GPIO_DIR_OUT );
+   gpio_pin_configure(displ_port, DISPL_DAT_GPIO_PIN_10, GPIO_DIR_OUT );
+   gpio_pin_configure(displ_port, DISPL_DAT_GPIO_PIN_11, GPIO_DIR_OUT );
+   gpio_pin_configure(displ_port, DISPL_DAT_GPIO_PIN_12, GPIO_DIR_OUT );
 
- 	__HAL_RCC_GPIOC_CLK_ENABLE();
+   gpio_pin_configure(displ_port, DISPL_RESET_GPIO_PIN, GPIO_DIR_OUT );
 
- 	HAL_GPIO_Init(DISPL_PORT, &cfg);
- 	HAL_GPIO_WritePin(DISPL_PORT, cfg.Pin, GPIO_PIN_SET);
-    /* reset display */
-    HAL_GPIO_WritePin(DISPL_PORT, DISPL_RES, GPIO_PIN_RESET);
+   gpio_pin_write(displ_port, DISPL_DAT_GPIO_PIN_0,  1);
+   gpio_pin_write(displ_port, DISPL_DAT_GPIO_PIN_1,  1);
+   gpio_pin_write(displ_port, DISPL_DAT_GPIO_PIN_2,  1);
+   gpio_pin_write(displ_port, DISPL_DAT_GPIO_PIN_3,  1);
+   gpio_pin_write(displ_port, DISPL_DAT_GPIO_PIN_4,  1);
+   gpio_pin_write(displ_port, DISPL_DAT_GPIO_PIN_5,  1);
+   gpio_pin_write(displ_port, DISPL_DAT_GPIO_PIN_6,  1);
+   gpio_pin_write(displ_port, DISPL_DAT_GPIO_PIN_7,  1);
+   gpio_pin_write(displ_port, DISPL_DAT_GPIO_PIN_8,  1);
+   gpio_pin_write(displ_port, DISPL_DAT_GPIO_PIN_9,  1);
+   gpio_pin_write(displ_port, DISPL_DAT_GPIO_PIN_10, 1);
+   gpio_pin_write(displ_port, DISPL_DAT_GPIO_PIN_11, 1);
+   gpio_pin_write(displ_port, DISPL_DAT_GPIO_PIN_12, 1);
+
+   gpio_pin_write(displ_port, DISPL_RESET_GPIO_PIN, 0);
  	k_sleep(50);
- 	HAL_GPIO_WritePin(DISPL_PORT, DISPL_RES, GPIO_PIN_SET);
+   gpio_pin_write(displ_port, DISPL_RESET_GPIO_PIN, 1);
 }

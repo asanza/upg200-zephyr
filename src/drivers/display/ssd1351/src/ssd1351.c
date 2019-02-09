@@ -1039,7 +1039,7 @@ static void OLED_Init()
  void SSD1351_init( void )
  {
     SSD1351_hw_init();
- 	OLED_Init();
+ 		OLED_Init();
  }
 
  void SSD1351_pset(int16_t x, int16_t y, uint32_t color)

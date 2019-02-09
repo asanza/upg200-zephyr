@@ -20,6 +20,7 @@ static UG_RESULT _HW_FillFrame(UG_S16 x1, UG_S16 y1, UG_S16 x2, UG_S16 y2,
     return UG_RESULT_OK;
 }
 
+#define UISIM_RGB(R, G, B) (R << 16 | G << 8 | B)
 
 void main(void)
 {
@@ -29,15 +30,25 @@ void main(void)
 	power_hold_port = device_get_binding(POWER_HOLD_GPIO_CONTROLLER);
 	gpio_pin_configure(led_port, GREEN_LED_GPIO_PIN, GPIO_DIR_OUT);
 	gpio_pin_configure(power_hold_port, POWER_HOLD_GPIO_PIN, GPIO_DIR_OUT);
+		
+	gpio_pin_write(power_hold_port, POWER_HOLD_GPIO_PIN, 1);
 
 
 	SSD1351_init();
+	SSD1351_on();
 
 	UG_Init(&gui, SSD1351_pset, 128, 128);
   UG_DriverRegister(DRIVER_FILL_FRAME, _HW_FillFrame);
-	SSD1351_on();
 
-	SSD1351_fillframe(0, 0, 128, 128, C_RED);
+
+    UG_FontSelect(&FONT_6X10);
+
+    UG_SetBackcolor(UISIM_RGB(0, 0, 0));
+    UG_SetForecolor(UISIM_RGB(255, 255, 255));
+    UG_FontSetHSpace(0);
+
+		UG_PutString(4, 10, "HELLO");
+		UG_FillFrame(0, 0, 127, 127, UISIM_RGB(0, 0, 255));
 
 	while(1)
 	{
