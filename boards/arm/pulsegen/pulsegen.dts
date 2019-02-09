@@ -28,9 +28,108 @@
 		};
 	};
 
+	digital_out {
+		compatible = "gpio-leds";
+		power_hold: pin_0 {
+			gpios = <&gpiob 1 GPIO_INT_ACTIVE_HIGH>;
+		};
+	};
+
+	gpio_keys {
+		compatible = "gpio-keys";
+		on_time_btn: TA1 {
+			label = "TA1";
+			gpios = <&gpiob 8 GPIO_INT_ACTIVE_LOW>;
+		};
+		level_btn: TA2 {
+			label = "TA2";
+			gpios = <&gpiob 9 GPIO_INT_ACTIVE_LOW>;
+		};
+		off_time_btn: TA3 {
+			label = "TA3";
+			gpios = <&gpiob 10 GPIO_INT_ACTIVE_LOW>;
+		};
+		mode_btn: TA4 {
+			label = "TA4";
+			gpios = <&gpiob 11 GPIO_INT_ACTIVE_LOW>;
+		};
+		number_btn: TA5 {
+			label = "TA5";
+			gpios = <&gpiob 12 GPIO_INT_ACTIVE_LOW>;
+		};
+		power_btn: TA6 {
+			label = "TA6";
+			gpios = <&gpiob 13 GPIO_INT_ACTIVE_LOW>;
+		};
+		enc_a_btn: DR1A {
+			label = "DR1A";
+			gpios = <&gpiob 15 GPIO_INT_ACTIVE_LOW>;
+		};
+		enc_b_btn: DR1B {
+			label = "DR1B";
+			gpios = <&gpiob 14 GPIO_INT_ACTIVE_LOW>;
+		};
+	};
+
+	gpio_display {
+		compatible = "gpio_leds";
+
+		displ_vdio: displ_vdio {
+			label="VDIO";
+			gpios = <&gpioc 14 GPIO_INT_ACTIVE_HIGH>;
+		};
+		displ_cs: displ_cs {
+			label="DISP-CS";
+			gpios = <&gpioc 13 GPIO_INT_ACTIVE_HIGH>;
+		};
+		displ_dc: displ_dc {
+			label="DC";
+			gpios = <&gpioc 12 GPIO_INT_ACTIVE_HIGH>;
+		};
+		displ_res: displ_res {
+			label="VDIO";
+			gpios = <&gpioc 11 GPIO_INT_ACTIVE_HIGH>;
+		};
+		displ_erd: displ_erd {
+			label="VDIO";
+			gpios = <&gpioc 10 GPIO_INT_ACTIVE_HIGH>;
+		};
+		displ_rw: displ_rw {
+			label="VDIO";
+			gpios = <&gpioc 9 GPIO_INT_ACTIVE_HIGH>;
+		};
+		displ_dat: displ_dat {
+			label="DISPL-DAT";
+			gpios = <&gpioc 0 GPIO_INT_ACTIVE_HIGH>,
+							<&gpioc 1 GPIO_INT_ACTIVE_HIGH>,
+							<&gpioc 2 GPIO_INT_ACTIVE_HIGH>,
+							<&gpioc 3 GPIO_INT_ACTIVE_HIGH>,
+							<&gpioc 4 GPIO_INT_ACTIVE_HIGH>,
+							<&gpioc 5 GPIO_INT_ACTIVE_HIGH>,
+							<&gpioc 6 GPIO_INT_ACTIVE_HIGH>,
+							<&gpioc 7 GPIO_INT_ACTIVE_HIGH>;
+		};
+	};
+
 	aliases {
 		green-led = &green_led;
 		red-led = &red_led;
+		power-hold = &power_hold;
+		ontime-btn = &on_time_btn;
+		offtime-btn = &off_time_btn;
+		level-btn = &level_btn;
+		mode-btn = &mode_btn;
+		number-btn = &number_btn;
+		power-btn = &power_btn;
+		enc-b-pin = &enc_a_btn;
+		enc-a-pin = &enc_b_btn;
+		dipl-vdio = &displ_vdio;
+		dipl-cs = &displ_cs;
+		dipl-dc = &displ_dc;
+		dipl-res = &displ_res;
+		dipl-erd = &displ_erd;
+		dipl-rw = &displ_rw;
+		dipl-dat = &displ_dat;
 	};
 };
 
