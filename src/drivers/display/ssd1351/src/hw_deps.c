@@ -39,6 +39,8 @@ void SSD1351_write_data(unsigned char Data)
 
 void SSD1351_reset( void )
 {
+   struct device *reset_port;
+   reset_port = device_get_binding(DISPL_RESET_GPIO_CONTROLLER);
    /* reset display */
    gpio_pin_write(reset_port, DISPL_RESET_GPIO_PIN, 0);
    /* from datasheet, we need to wait 50ms for display to be reset */
@@ -48,7 +50,8 @@ void SSD1351_reset( void )
 
 void SSD1351_hw_init( void ) {
 
-   struct device *data_port, *reset_port;
+   struct device *data_port;
+   struct device *reset_port;
 
    data_port = device_get_binding(DISPL_DAT_GPIO_CONTROLLER_0);
    reset_port = device_get_binding(DISPL_RESET_GPIO_CONTROLLER);

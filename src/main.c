@@ -10,6 +10,10 @@
 #include <misc/printk.h>
 #include <ssd1351/ssd1351.h>
 #include <ugui/ugui.h>
+#include "ui.h"
+#include "sysdefs.h"
+#include "statemgr.h"
+#include "keyboard.h"
 
 static UG_GUI gui;
 
@@ -33,22 +37,17 @@ void main(void)
 		
 	gpio_pin_write(power_hold_port, POWER_HOLD_GPIO_PIN, 1);
 
-
 	SSD1351_init();
 	SSD1351_on();
 
 	UG_Init(&gui, SSD1351_pset, 128, 128);
   UG_DriverRegister(DRIVER_FILL_FRAME, _HW_FillFrame);
 
+	ui_init(&gui);
 
-    UG_FontSelect(&FONT_6X10);
+	const struct system_state* state;
+  state = state_init();
 
-    UG_SetBackcolor(UISIM_RGB(0, 0, 0));
-    UG_SetForecolor(UISIM_RGB(255, 255, 255));
-    UG_FontSetHSpace(0);
-
-		UG_PutString(4, 10, "HELLO");
-		UG_FillFrame(0, 0, 127, 127, UISIM_RGB(0, 0, 255));
 
 	while(1)
 	{
@@ -56,6 +55,7 @@ void main(void)
 		gpio_pin_write(led_port, GREEN_LED_GPIO_PIN, cnt % 2);
 		cnt++;
 		k_sleep(100);
+		ui_update(state);
 	}
 }
 
