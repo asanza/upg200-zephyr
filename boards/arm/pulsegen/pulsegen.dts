@@ -79,6 +79,10 @@
 		};
 		displ_dat: data {
 			label="displ-dat";
+			/* 
+			 * these should be all in the same port bc the driver asumes 
+			 * this for fast write to the display. (display on paralell port)
+			 */
 			gpios = <&gpioc 0 GPIO_INT_ACTIVE_HIGH>,
 							<&gpioc 1 GPIO_INT_ACTIVE_HIGH>,
 							<&gpioc 2 GPIO_INT_ACTIVE_HIGH>,

@@ -4,5 +4,5 @@
 void SSD1351_write_command(unsigned char Data);
 void SSD1351_write_data(unsigned char Data);
 void SSD1351_hw_init( void );
-
+void SSD1351_reset( void );
 #endif
