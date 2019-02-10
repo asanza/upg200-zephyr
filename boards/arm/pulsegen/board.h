@@ -19,8 +19,8 @@
 #define BTN_TA4   BUTTON_GPIO_PIN_3
 #define BTN_TA5   BUTTON_GPIO_PIN_4
 #define BTN_TA6   BUTTON_GPIO_PIN_5
-#define BTN_DR1   BUTTON_GPIO_PIN_6
-#define BTN_DR2   BUTTON_GPIO_PIN_7
+#define BTN_DRA   BUTTON_GPIO_PIN_6
+#define BTN_DRB   BUTTON_GPIO_PIN_7
 
 void board_init( void );
 
