@@ -11,6 +11,7 @@
 #include <ssd1351/ssd1351.h>
 #include <ugui/ugui.h>
 #include "ui.h"
+#include "board.h"
 #include "sysdefs.h"
 #include "statemgr.h"
 #include "keyboard.h"

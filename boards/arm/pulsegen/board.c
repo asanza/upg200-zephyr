@@ -22,7 +22,7 @@ void button_pressed(struct device* dev, struct gpio_callback *cb, uint32_t pins)
 
 void board_init( void )
 {
-	int i;
+	int i = 0;
 
   leds_port = device_get_binding(LEDS_PORT);
 	power_hold_port = device_get_binding(POWER_HOLD_GPIO_CONTROLLER);
@@ -38,11 +38,11 @@ void board_init( void )
 
 	gpio_add_callback(buttons_port, &gpio_cb);
   
-  for( i = 0; i < ARRAY_SIZE(btn_array); i++)
-  {
+ for( i = 0; i < ARRAY_SIZE(btn_array); i++)
+ {
     gpio_pin_configure(buttons_port, btn_array[i], BTN_GPIO_FLAGS);
   	gpio_pin_enable_callback(buttons_port, btn_array[i]);
-  }
+ }
 
 	gpio_pin_write(power_hold_port, POWER_HOLD_GPIO_PIN, 1);
 }
