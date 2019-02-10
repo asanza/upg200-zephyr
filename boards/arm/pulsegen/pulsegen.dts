@@ -20,11 +20,10 @@
 
 	leds {
 		compatible = "gpio-leds";
-		green_led: led_0 {
-			gpios = <&gpioa 6 GPIO_INT_ACTIVE_HIGH>;
-		};
-		red_led: led_1 {
-			gpios = <&gpioa 5 GPIO_INT_ACTIVE_HIGH>;
+		/* software assumes all leds located in the same port */
+		leds: led {
+			gpios = <&gpioa 6 GPIO_INT_ACTIVE_HIGH>, /* green led */
+							<&gpioa 5 GPIO_INT_ACTIVE_HIGH>; /* red led   */
 		};
 	};
 
@@ -37,37 +36,16 @@
 
 	gpio_keys {
 		compatible = "gpio-keys";
-		on_time_btn: TA1 {
-			label = "TA1";
-			gpios = <&gpiob 8 GPIO_INT_ACTIVE_LOW>;
-		};
-		level_btn: TA2 {
-			label = "TA2";
-			gpios = <&gpiob 9 GPIO_INT_ACTIVE_LOW>;
-		};
-		off_time_btn: TA3 {
-			label = "TA3";
-			gpios = <&gpiob 10 GPIO_INT_ACTIVE_LOW>;
-		};
-		mode_btn: TA4 {
-			label = "TA4";
-			gpios = <&gpiob 11 GPIO_INT_ACTIVE_LOW>;
-		};
-		number_btn: TA5 {
-			label = "TA5";
-			gpios = <&gpiob 12 GPIO_INT_ACTIVE_LOW>;
-		};
-		power_btn: TA6 {
-			label = "TA6";
-			gpios = <&gpiob 13 GPIO_INT_ACTIVE_LOW>;
-		};
-		enc_a_btn: DR1A {
-			label = "DR1A";
-			gpios = <&gpiob 15 GPIO_INT_ACTIVE_LOW>;
-		};
-		enc_b_btn: DR1B {
-			label = "DR1B";
-			gpios = <&gpiob 14 GPIO_INT_ACTIVE_LOW>;
+		/* software assumes all buttons in the same port */
+		buttons: button {
+			gpios = <&gpiob 8 GPIO_INT_ACTIVE_LOW>, /* TA1 */
+							<&gpiob 9 GPIO_INT_ACTIVE_LOW>, /* TA2 */
+							<&gpiob 10 GPIO_INT_ACTIVE_LOW>,/* TA3 */
+							<&gpiob 11 GPIO_INT_ACTIVE_LOW>,/* TA4 */
+							<&gpiob 12 GPIO_INT_ACTIVE_LOW>,/* TA5 */
+							<&gpiob 13 GPIO_INT_ACTIVE_LOW>,/* TA6 */
+							<&gpiob 15 GPIO_INT_ACTIVE_LOW>,/* DR1_A */
+							<&gpiob 14 GPIO_INT_ACTIVE_LOW>;/* DR1_B */
 		};
 	};
 
@@ -100,17 +78,9 @@
 	};
 
 	aliases {
-		green-led   = &green_led;
-		red-led     = &red_led;
+		led   = &leds;
 		power-hold  = &power_hold;
-		ontime-btn  = &on_time_btn;
-		offtime-btn = &off_time_btn;
-		level-btn   = &level_btn;
-		mode-btn    = &mode_btn;
-		number-btn  = &number_btn;
-		power-btn   = &power_btn;
-		enc-b-pin   = &enc_a_btn;
-		enc-a-pin   = &enc_b_btn;
+		button  = &buttons;
 		displ-reset = &displ_reset;
 		displ-dat   = &displ_dat;
 	};

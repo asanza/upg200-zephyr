@@ -17,25 +17,18 @@
 
 static UG_GUI gui;
 
-static UG_RESULT _HW_FillFrame(UG_S16 x1, UG_S16 y1, UG_S16 x2, UG_S16 y2,
-                               UG_COLOR c)
+/* driver function for ugui library */
+static UG_RESULT 
+_HW_FillFrame(UG_S16 x1, UG_S16 y1, UG_S16 x2, UG_S16 y2, UG_COLOR c)
 {
     SSD1351_fillframe(x1, y1, x2, y2, c);
     return UG_RESULT_OK;
 }
 
-#define UISIM_RGB(R, G, B) (R << 16 | G << 8 | B)
-
+/* entry point. initialize the system */
 void main(void)
 {
-	int cnt = 0;
-	struct device *led_port, *power_hold_port;
-	led_port = device_get_binding(GREEN_LED_GPIO_CONTROLLER);
-	power_hold_port = device_get_binding(POWER_HOLD_GPIO_CONTROLLER);
-	gpio_pin_configure(led_port, GREEN_LED_GPIO_PIN, GPIO_DIR_OUT);
-	gpio_pin_configure(power_hold_port, POWER_HOLD_GPIO_PIN, GPIO_DIR_OUT);
-		
-	gpio_pin_write(power_hold_port, POWER_HOLD_GPIO_PIN, 1);
+	board_init();
 
 	SSD1351_init();
 	SSD1351_on();
@@ -48,47 +41,23 @@ void main(void)
 	const struct system_state* state;
   state = state_init();
 
-
 	while(1)
 	{
-		// printk("Hello World! %s\n", CONFIG_ARCH);
-		gpio_pin_write(led_port, GREEN_LED_GPIO_PIN, cnt % 2);
-		cnt++;
-		k_sleep(100);
 		ui_update(state);
+		k_sleep(250);
 	}
 }
 
-void button_pressed(struct device* dev, struct gpio_callback *cb, uint32_t pins)
-{
-	printk("Button pressed at %d\n", k_cycle_get_32());
-}
-
-static struct gpio_callback gpio_cb;
-
 void blink( void )
 {
-	int cnt = 1;
-	struct device *led_port, *power_hold_port;
-	led_port = device_get_binding(GREEN_LED_GPIO_CONTROLLER);
-	power_hold_port = device_get_binding(POWER_HOLD_GPIO_CONTROLLER);
-	gpio_pin_configure(led_port, RED_LED_GPIO_PIN, GPIO_DIR_OUT);
-
-	struct device* gpiob = device_get_binding(ONTIME_BTN_GPIO_CONTROLLER);
-
-	gpio_pin_configure(gpiob, ONTIME_BTN_GPIO_PIN, GPIO_DIR_IN | GPIO_INT | GPIO_PUD_PULL_UP | GPIO_INT_DEBOUNCE | GPIO_INT_EDGE | GPIO_INT_ACTIVE_LOW);
-
-	gpio_init_callback(&gpio_cb, button_pressed, BIT(ONTIME_BTN_GPIO_PIN));
-	gpio_add_callback(gpiob, &gpio_cb);
-	gpio_pin_enable_callback(gpiob, ONTIME_BTN_GPIO_PIN);
 
 	while(1)
 	{
 		// printk("Hello World --- >! %s\n", CONFIG_ARCH);
-		gpio_pin_write(led_port, RED_LED_GPIO_PIN, cnt % 2);
+		// gpio_pin_write(led_port, RED_LED_GPIO_PIN, cnt % 2);
 		static u32_t val = 0U, nval = 0;
 
-		gpio_pin_read(gpiob, ONTIME_BTN_GPIO_PIN, &nval);
+		// gpio_pin_read(gpiob, ONTIME_BTN_GPIO_PIN, &nval);
 
 		if(nval != val)
 		{
@@ -96,7 +65,7 @@ void blink( void )
 			printk("pressed!!!: %d\n", val);
 		}
 
-		cnt++;
+		// cnt++;
 		k_sleep(101);
 	}
 }
