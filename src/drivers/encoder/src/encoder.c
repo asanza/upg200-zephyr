@@ -7,7 +7,7 @@
  * Author: diego
  */
 
-#include "encdrv.h"
+#include <encoder/encoder.h>
 #include <assert.h>
 
 

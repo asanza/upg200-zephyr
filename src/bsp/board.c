@@ -1,5 +1,14 @@
+/*
+ * Copyright (c) 2019 Diego Asanza
+ * 
+ * SPDX-License-Identifier: Apache License 2.0
+ * 
+ * Created Date: Wednesday February 13th 2019
+ * Author: diego
+ */
+
 #include "board.h"
-#include "encdrv.h"
+#include <encoder/encoder.h>
 #include <device.h>
 #include <gpio.h>
 #include <assert.h>
@@ -19,42 +28,38 @@ static const uint32_t btn_array[] = {
   BTN_TA1, BTN_TA2, BTN_TA3, BTN_TA4, BTN_TA5, BTN_TA6 
 };
 
-
 void button_pressed(struct device* dev, struct gpio_callback *cb, uint32_t pins)
 {
-  static int last;
-  uint32_t sa, sb;
-  gpio_pin_read(dev, BTN_DRA, &sa);
-  gpio_pin_read(dev, BTN_DRB, &sb);
-
-  if(pins & (BIT(BTN_DRA) | BIT(BTN_DRB)))
-  {
-    printk("enc A event sa: %x, sb: %x\n", sa, sb);
+  // if(pins & (BIT(BTN_DRA) | BIT(BTN_DRB)))
+  // {
+  //   uint32_t sa, sb;
     
-    enum enc_state st = enc_state_update(sa, sb);
+  //   gpio_pin_read(dev, BTN_DRA, &sa);
+  //   gpio_pin_read(dev, BTN_DRB, &sb);
 
-    switch (st)
-    {
-      case ENC_STOP:
-        printk("STOP\n");
-        break;
-      case ENC_LEFT:
-        printk("LEFT\n");
-        break;
-      case ENC_LEFT_FAST:
-        printk("LEFT_FAST\n");
-        break;
-      case ENC_RIGHT:
-        printk("RIGHT\n");
-        break;
-      case ENC_RIGHT_FAST:
-        printk("RIGHT_FAST\n");
-        break;
-    }
-
-    return;
-  }
-	printk("Button %x\n", pins);
+  //   enum enc_state st = enc_state_update(sa, sb);
+  //   switch (st)
+  //   {
+  //     case ENC_STOP:
+  //       event = ENCODER_STOP;
+  //       break;
+  //     case ENC_LEFT:
+  //       event = ENCODER_LEFT;
+  //       break;
+  //     case ENC_LEFT_FAST:
+  //       event = ENCODER_LEFT_FAST;
+  //       break;
+  //     case ENC_RIGHT:
+  //       event = ENCODER_RIGHT;
+  //       break;
+  //     case ENC_RIGHT_FAST:
+  //       event = ENCODER_RIGHT_FAST;
+  //       break;
+  //   }
+  // } else {
+  //   event = pins;
+  // }
+	// k_work_submit(&device.work);
 }
 
 void board_init( void )

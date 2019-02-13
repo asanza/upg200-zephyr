@@ -10,9 +10,10 @@ set(BOARD_ROOT ${CMAKE_CURRENT_LIST_DIR})
 set(BOARD pulsegen)
 include($ENV{ZEPHYR_BASE}/cmake/app/boilerplate.cmake NO_POLICY_SCOPE)
 project(NONE)
-zephyr_cc_option(-O0 -g3 -gdwarf-2)
+zephyr_cc_option(-Og -g3 -gdwarf-2)
 
 target_include_directories(app PRIVATE src/drivers/display/ssd1351/include)
+target_include_directories(app PRIVATE src/drivers/encoder/include)
 target_include_directories(app PRIVATE src/lib/graphics/ugui/include)
 
 target_sources(app PRIVATE src/main.c
@@ -22,6 +23,8 @@ target_sources(app PRIVATE src/main.c
   src/ui.c
   src/drivers/display/ssd1351/src/hw_deps.c
   src/drivers/display/ssd1351/src/ssd1351.c
+  src/drivers/encoder/src/encoder.c
+  src/bsp/board.c
   src/lib/graphics/ugui/src/ugui.c
 )
 
