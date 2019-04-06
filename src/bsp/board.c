@@ -24,45 +24,47 @@ static struct device* power_hold_port;
 static struct device* buttons_port;
 static struct gpio_callback gpio_cb;
 
+static struct board_evt_info board_q;
+
 static const uint32_t btn_array[] = { 
   BTN_TA1, BTN_TA2, BTN_TA3, BTN_TA4, BTN_TA5, BTN_TA6 
 };
 
 void button_pressed(struct device* dev, struct gpio_callback *cb, uint32_t pins)
 {
-  // if(pins & (BIT(BTN_DRA) | BIT(BTN_DRB)))
-  // {
-  //   uint32_t sa, sb;
+  if(pins & (BIT(BTN_DRA) | BIT(BTN_DRB)))
+  {
+    uint32_t sa, sb;
     
-  //   gpio_pin_read(dev, BTN_DRA, &sa);
-  //   gpio_pin_read(dev, BTN_DRB, &sb);
+    gpio_pin_read(dev, BTN_DRA, &sa);
+    gpio_pin_read(dev, BTN_DRB, &sb);
 
-  //   enum enc_state st = enc_state_update(sa, sb);
-  //   switch (st)
-  //   {
-  //     case ENC_STOP:
-  //       event = ENCODER_STOP;
-  //       break;
-  //     case ENC_LEFT:
-  //       event = ENCODER_LEFT;
-  //       break;
-  //     case ENC_LEFT_FAST:
-  //       event = ENCODER_LEFT_FAST;
-  //       break;
-  //     case ENC_RIGHT:
-  //       event = ENCODER_RIGHT;
-  //       break;
-  //     case ENC_RIGHT_FAST:
-  //       event = ENCODER_RIGHT_FAST;
-  //       break;
-  //   }
-  // } else {
-  //   event = pins;
-  // }
-	// k_work_submit(&device.work);
+    enum enc_state st = enc_state_update(sa, sb);
+    switch (st)
+    {
+      case ENC_STOP:
+        board_q.evt = ENCODER_STOP;
+        break;
+      case ENC_LEFT:
+        board_q.evt = ENCODER_LEFT;
+        break;
+      case ENC_LEFT_FAST:
+        board_q.evt = ENCODER_LEFT_FAST;
+        break;
+      case ENC_RIGHT:
+        board_q.evt = ENCODER_RIGHT;
+        break;
+      case ENC_RIGHT_FAST:
+        board_q.evt = ENCODER_RIGHT_FAST;
+        break;
+    }
+  } else {
+    // event = pins;
+  }
+	k_work_submit(&board_q.work);
 }
 
-void board_init( void )
+void board_init( board_evt_handler handler )
 {
 	int i = 0;
 
@@ -94,4 +96,11 @@ void board_init( void )
 	gpio_pin_enable_callback(buttons_port, BTN_DRB);
 
   gpio_pin_write(power_hold_port, POWER_HOLD_GPIO_PIN, 1);
+
+  k_work_init(&board_q.work, handler);
+}
+
+void board_write_led(uint32_t pin, uint32_t value)
+{
+  gpio_pin_write(leds_port, pin, value);
 }

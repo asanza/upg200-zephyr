@@ -4,9 +4,33 @@
 extern "C"{
 #endif
 
+#include <zephyr.h>
+
+enum board_evt {
+  ENCODER_STOP,
+  ENCODER_LEFT,
+  ENCODER_LEFT_FAST,
+  ENCODER_RIGHT,
+  ENCODER_RIGHT_FAST,
+  KEY_TA1,
+  KEY_TA2,
+  KEY_TA3,
+  KEY_TA4,
+  KEY_TA5,
+  KEY_TA6,
+  KEY_TA7,
+};
+
+struct board_evt_info {
+  struct k_work work;
+  enum board_evt evt;
+};
+
+typedef void(*board_evt_handler)(struct k_work* item);
+
 #define LEDS_PORT LED_GPIO_CONTROLLER_0
 #define LED_GREEN LED_GPIO_PIN_0
-#define LED_RED   LED_GPIO_PIN_0
+#define LED_RED   LED_GPIO_PIN_1
 #define BTN_PORT  BUTTON_GPIO_CONTROLLER_0
 #define BTN_TA1   BUTTON_GPIO_PIN_0
 #define BTN_TA2   BUTTON_GPIO_PIN_1
@@ -17,9 +41,8 @@ extern "C"{
 #define BTN_DRA   BUTTON_GPIO_PIN_6
 #define BTN_DRB   BUTTON_GPIO_PIN_7
 
-
-
-void board_init( void );
+void board_init( board_evt_handler fn );
+void board_write_led(uint32_t pin, uint32_t val);
 
 #ifdef __cplusplus
 }

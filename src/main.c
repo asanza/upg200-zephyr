@@ -10,6 +10,7 @@
 #include <misc/printk.h>
 #include <ssd1351/ssd1351.h>
 #include <ugui/ugui.h>
+#include "bsp/board.h"
 #include "ui.h"
 #include "sysdefs.h"
 #include "statemgr.h"
@@ -25,10 +26,16 @@ _HW_FillFrame(UG_S16 x1, UG_S16 y1, UG_S16 x2, UG_S16 y2, UG_COLOR c)
     return UG_RESULT_OK;
 }
 
+static void key_handler(struct k_work* item) {
+    struct board_evt_info *the_device =
+        CONTAINER_OF(item, struct board_evt_info, work);
+    printk("Got error on device %d\n", the_device->evt);
+};
+
 /* entry point. initialize the system */
 void main(void)
 {
-	board_init();
+	board_init(key_handler);
 
 	SSD1351_init();
 	SSD1351_on();
@@ -51,10 +58,11 @@ void main(void)
 void blink( void )
 {
 
+	int cnt = 0;
 	while(1)
 	{
-		// printk("Hello World --- >! %s\n", CONFIG_ARCH);
-		// gpio_pin_write(led_port, RED_LED_GPIO_PIN, cnt % 2);
+		printk("Hello World --- >! %s\n", CONFIG_ARCH);
+		board_write_led(LED_RED, cnt % 2);
 		static u32_t val = 0U, nval = 0;
 
 		// gpio_pin_read(gpiob, ONTIME_BTN_GPIO_PIN, &nval);
@@ -65,7 +73,7 @@ void blink( void )
 			printk("pressed!!!: %d\n", val);
 		}
 
-		// cnt++;
+		cnt++;
 		k_sleep(101);
 	}
 }
