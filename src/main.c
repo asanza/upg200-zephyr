@@ -29,7 +29,14 @@ _HW_FillFrame(UG_S16 x1, UG_S16 y1, UG_S16 x2, UG_S16 y2, UG_COLOR c)
 static void key_handler(struct k_work* item) {
     struct board_evt_info *the_device =
         CONTAINER_OF(item, struct board_evt_info, work);
-    printk("Got error on device %d\n", the_device->evt);
+		switch(the_device->evt)
+		{
+			case 0: printk("enc stop\n"); break;
+			case 1: printk("enc left\n"); break;
+			case 2: printk("enc left fast\n"); break;
+			case 3: printk("enc right\n"); break;
+			case 4: printk("enc right fast\n"); break;
+		}
 };
 
 /* entry point. initialize the system */
@@ -61,7 +68,7 @@ void blink( void )
 	int cnt = 0;
 	while(1)
 	{
-		printk("Hello World --- >! %s\n", CONFIG_ARCH);
+		// printk("Hello World --- >! %s\n", CONFIG_ARCH);
 		board_write_led(LED_RED, cnt % 2);
 		static u32_t val = 0U, nval = 0;
 
@@ -70,7 +77,7 @@ void blink( void )
 		if(nval != val)
 		{
 			val = nval;
-			printk("pressed!!!: %d\n", val);
+			// printk("pressed!!!: %d\n", val);
 		}
 
 		cnt++;

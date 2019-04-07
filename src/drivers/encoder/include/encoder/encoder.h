@@ -18,9 +18,8 @@ extern "C"{
 enum enc_state {
   ENC_STOP = 0,
   ENC_LEFT,
-  ENC_LEFT_FAST,
   ENC_RIGHT,
-  ENC_RIGHT_FAST
+  ENC_NONE,
 };
 
 enum enc_state enc_state_update (uint32_t sa, uint32_t sb);

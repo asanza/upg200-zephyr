@@ -40,23 +40,20 @@ void button_pressed(struct device* dev, struct gpio_callback *cb, uint32_t pins)
     gpio_pin_read(dev, BTN_DRB, &sb);
 
     enum enc_state st = enc_state_update(sa, sb);
+
     switch (st)
     {
       case ENC_STOP:
-        board_q.evt = ENCODER_STOP;
-        break;
+        /* not need to send this event */
+        return;
       case ENC_LEFT:
         board_q.evt = ENCODER_LEFT;
-        break;
-      case ENC_LEFT_FAST:
-        board_q.evt = ENCODER_LEFT_FAST;
         break;
       case ENC_RIGHT:
         board_q.evt = ENCODER_RIGHT;
         break;
-      case ENC_RIGHT_FAST:
-        board_q.evt = ENCODER_RIGHT_FAST;
-        break;
+      case ENC_NONE:
+      return;
     }
   } else {
     // event = pins;
