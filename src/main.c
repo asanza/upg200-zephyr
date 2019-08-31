@@ -32,16 +32,14 @@ _HW_FillFrame(UG_S16 x1, UG_S16 y1, UG_S16 x2, UG_S16 y2, UG_COLOR c)
     return UG_RESULT_OK;
 }
 
-static void key_handler(struct k_work* item) {
-    struct board_evt_info *the_device = CONTAINER_OF(item, struct board_evt_info, work);
-		k_poll_signal_raise(&signal, the_device->evt);
-};
 
 /* entry point. initialize the system */
 void main(void)
 {
+	k_poll_signal_init(&signal);
+
 	/* initialize the board */
-	board_init(key_handler);
+	board_init(&signal);
 
 	/* initialize display */
 	SSD1351_init();
@@ -51,8 +49,6 @@ void main(void)
 	ui_init(&gui);
 
   state = state_init();
-
-	k_poll_signal_init(&signal);
 
 	struct k_poll_event events[1] = {
 		K_POLL_EVENT_INITIALIZER(K_POLL_TYPE_SIGNAL,

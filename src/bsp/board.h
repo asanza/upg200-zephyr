@@ -24,8 +24,6 @@ struct board_evt_info {
   enum board_evt evt;
 };
 
-typedef void(*board_evt_handler)(struct k_work* item);
-
 #define LEDS_PORT   LED_GPIO_CONTROLLER_0
 #define LED_GREEN   LED_GPIO_PIN_0
 #define LED_RED     LED_GPIO_PIN_1
@@ -40,7 +38,7 @@ typedef void(*board_evt_handler)(struct k_work* item);
 #define BTN_DRB     DT_GPIO_KEYS_BUTTON_GPIO_PIN_7
 #define POWER_HOLD  DT_GPIO_LEDS_PIN_0_GPIO_PIN
 
-void board_init( board_evt_handler fn );
+void board_init( struct k_poll_signal* signal );
 void board_write_led(uint32_t pin, uint32_t val);
 
 #ifdef __cplusplus

@@ -26,6 +26,8 @@ static struct gpio_callback gpio_cb;
 
 static struct board_evt_info board_q;
 
+static struct k_poll_signal* signal;
+
 static const uint32_t btn_array[] = { 
   BTN_TA1, BTN_TA2, BTN_TA3, BTN_TA4, BTN_TA5, BTN_TA6 
 };
@@ -68,9 +70,17 @@ void button_pressed(struct device* dev, struct gpio_callback *cb, uint32_t pins)
 	k_work_submit(&board_q.work);
 }
 
-void board_init( board_evt_handler handler )
+
+static void handler(struct k_work* item) {
+    struct board_evt_info *the_device = CONTAINER_OF(item, struct board_evt_info, work);
+		k_poll_signal_raise(signal, the_device->evt);
+};
+
+void board_init( struct k_poll_signal* s )
 {
 	int i = 0;
+
+  signal = s;
 
   leds_port = device_get_binding(LEDS_PORT);
 	power_hold_port = device_get_binding(DT_GPIO_LEDS_PIN_0_GPIO_CONTROLLER);
