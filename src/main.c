@@ -22,6 +22,8 @@ static UG_GUI gui;
 /* create the global system state */
 const struct system_state* state;
 
+static struct k_poll_signal signal;
+
 /* driver function for ugui library */
 static UG_RESULT 
 _HW_FillFrame(UG_S16 x1, UG_S16 y1, UG_S16 x2, UG_S16 y2, UG_COLOR c)
@@ -44,6 +46,8 @@ static void key_handler(struct k_work* item) {
 			case KEY_TA6: state->update(EVT_ENC_PUSH, NULL); break;
 			default: break;
 		}
+
+		k_poll_signal_raise(&signal, 0x1337);
 };
 
 /* entry point. initialize the system */
@@ -61,10 +65,18 @@ void main(void)
 
   state = state_init();
 
+	k_poll_signal_init(&signal);
+
+	struct k_poll_event events[1] = {
+		K_POLL_EVENT_INITIALIZER(K_POLL_TYPE_SIGNAL,
+		K_POLL_MODE_NOTIFY_ONLY,
+		&signal)
+	};
+
 	while(1)
 	{
 		ui_update(state);
-		k_sleep(250);
+		k_poll(events, 1, 250);
 	}
 }
 
