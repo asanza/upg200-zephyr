@@ -56,7 +56,14 @@ void button_pressed(struct device* dev, struct gpio_callback *cb, uint32_t pins)
       return;
     }
   } else {
-    // event = pins;
+    for( int i = 0; i < ARRAY_SIZE(btn_array); i++ )
+    {
+      if( pins & BIT(btn_array[i]) )
+      {
+        board_q.evt = KEY_TA1 + i;
+        break;
+      }
+    }
   }
 	k_work_submit(&board_q.work);
 }

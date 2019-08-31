@@ -9,9 +9,7 @@ extern "C"{
 enum board_evt {
   ENCODER_STOP,
   ENCODER_LEFT,
-  ENCODER_LEFT_FAST,
   ENCODER_RIGHT,
-  ENCODER_RIGHT_FAST,
   KEY_TA1,
   KEY_TA2,
   KEY_TA3,

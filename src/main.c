@@ -33,9 +33,7 @@ static void key_handler(struct k_work* item) {
 		{
 			case ENCODER_STOP: printk("enc stop\n"); break;
 			case ENCODER_LEFT: printk("enc left\n"); break;
-			case ENCODER_LEFT_FAST: printk("enc left fast\n"); break;
 			case ENCODER_RIGHT: printk("enc right\n"); break;
-			case ENCODER_RIGHT_FAST: printk("enc right fast\n"); break;
 			case KEY_TA1:
 			case KEY_TA2:
 			case KEY_TA3:
