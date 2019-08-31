@@ -19,11 +19,6 @@ enum board_evt {
   KEY_TA7,
 };
 
-struct board_evt_info {
-  struct k_work work;
-  enum board_evt evt;
-};
-
 #define LEDS_PORT   LED_GPIO_CONTROLLER_0
 #define LED_GREEN   LED_GPIO_PIN_0
 #define LED_RED     LED_GPIO_PIN_1

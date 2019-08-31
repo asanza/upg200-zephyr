@@ -13,6 +13,12 @@
 #include <gpio.h>
 #include <assert.h>
 
+struct board_evt_info {
+  struct k_work work;
+  struct device* dev;
+  uint32_t evt;
+};
+
 #define BTN_GPIO_FLAGS ( GPIO_DIR_IN | GPIO_INT | GPIO_PUD_PULL_UP \
                     | GPIO_INT_EDGE | GPIO_INT_ACTIVE_LOW )
 
@@ -34,6 +40,20 @@ static const uint32_t btn_array[] = {
 
 void button_pressed(struct device* dev, struct gpio_callback *cb, uint32_t pins)
 {
+
+  board_q.evt = pins;
+  board_q.dev = dev;
+	k_work_submit(&board_q.work);
+}
+
+
+static void handler(struct k_work* item) {
+    struct board_evt_info *the_device = CONTAINER_OF(item, struct board_evt_info, work);
+  
+  enum board_evt evt = ENCODER_STOP;
+  uint32_t pins = the_device->evt;
+  struct device* dev = the_device->dev;
+
   if(pins & (BIT(BTN_DRA) | BIT(BTN_DRB)))
   {
     uint32_t sa, sb;
@@ -49,10 +69,10 @@ void button_pressed(struct device* dev, struct gpio_callback *cb, uint32_t pins)
         /* not need to send this event */
         return;
       case ENC_LEFT:
-        board_q.evt = ENCODER_LEFT;
+        evt = ENCODER_LEFT;
         break;
       case ENC_RIGHT:
-        board_q.evt = ENCODER_RIGHT;
+        evt = ENCODER_RIGHT;
         break;
       case ENC_NONE:
       return;
@@ -62,18 +82,13 @@ void button_pressed(struct device* dev, struct gpio_callback *cb, uint32_t pins)
     {
       if( pins & BIT(btn_array[i]) )
       {
-        board_q.evt = KEY_TA1 + i;
+        evt = KEY_TA1 + i;
         break;
       }
     }
   }
-	k_work_submit(&board_q.work);
-}
-
-
-static void handler(struct k_work* item) {
-    struct board_evt_info *the_device = CONTAINER_OF(item, struct board_evt_info, work);
-		k_poll_signal_raise(signal, the_device->evt);
+  
+  k_poll_signal_raise(signal, evt);
 };
 
 void board_init( struct k_poll_signal* s )
