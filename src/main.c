@@ -98,7 +98,7 @@ void blink( void )
 		}
 
 		cnt++;
-		k_sleep(101);
+		k_sleep(50);
 	}
 }
 

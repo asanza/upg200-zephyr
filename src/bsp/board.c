@@ -40,7 +40,6 @@ static const uint32_t btn_array[] = {
 
 void button_pressed(struct device* dev, struct gpio_callback *cb, uint32_t pins)
 {
-
   board_q.evt = pins;
   board_q.dev = dev;
 	k_work_submit(&board_q.work);
@@ -75,7 +74,7 @@ static void handler(struct k_work* item) {
         evt = ENCODER_RIGHT;
         break;
       case ENC_NONE:
-      return;
+      break;
     }
   } else {
     for( int i = 0; i < ARRAY_SIZE(btn_array); i++ )
@@ -87,8 +86,10 @@ static void handler(struct k_work* item) {
       }
     }
   }
-  
-  k_poll_signal_raise(signal, evt);
+  if(evt != ENCODER_STOP )
+  {
+    k_poll_signal_raise(signal, evt);
+  }
 };
 
 void board_init( struct k_poll_signal* s )
