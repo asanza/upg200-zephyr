@@ -66,12 +66,12 @@ void board_init( board_evt_handler handler )
 	int i = 0;
 
   leds_port = device_get_binding(LEDS_PORT);
-	power_hold_port = device_get_binding(POWER_HOLD_GPIO_CONTROLLER);
+	power_hold_port = device_get_binding(DT_GPIO_LEDS_PIN_0_GPIO_CONTROLLER);
 	buttons_port = device_get_binding(BTN_PORT);
 	
   gpio_pin_configure(leds_port, LED_GREEN, GPIO_DIR_OUT);
 	gpio_pin_configure(leds_port, LED_RED, GPIO_DIR_OUT);
-	gpio_pin_configure(power_hold_port, POWER_HOLD_GPIO_PIN, GPIO_DIR_OUT);
+	gpio_pin_configure(power_hold_port, POWER_HOLD, GPIO_DIR_OUT);
 
 	gpio_init_callback(&gpio_cb, button_pressed, BIT(BTN_TA1) | BIT(BTN_TA2)
     | BIT(BTN_TA3) | BIT(BTN_TA4) | BIT(BTN_TA5) | BIT(BTN_TA6) 
@@ -92,7 +92,7 @@ void board_init( board_evt_handler handler )
   gpio_pin_configure(buttons_port, BTN_DRB, ENC_GPIO_FLAGS);
 	gpio_pin_enable_callback(buttons_port, BTN_DRB);
 
-  gpio_pin_write(power_hold_port, POWER_HOLD_GPIO_PIN, 1);
+  gpio_pin_write(power_hold_port, POWER_HOLD, 1);
 
   k_work_init(&board_q.work, handler);
 }

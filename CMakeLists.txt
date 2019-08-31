@@ -9,7 +9,7 @@ set(BOARD_ROOT ${CMAKE_CURRENT_LIST_DIR})
 # this board.
 set(BOARD pulsegen)
 include($ENV{ZEPHYR_BASE}/cmake/app/boilerplate.cmake NO_POLICY_SCOPE)
-project(NONE)
+project(out_of_tree_board)
 zephyr_cc_option(-Og -g3 -gdwarf-2)
 
 target_include_directories(app PRIVATE src/drivers/display/ssd1351/include)

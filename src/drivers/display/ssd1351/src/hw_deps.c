@@ -40,12 +40,12 @@ void SSD1351_write_data(unsigned char Data)
 void SSD1351_reset( void )
 {
    struct device *reset_port;
-   reset_port = device_get_binding(DISPL_RESET_GPIO_CONTROLLER);
+   reset_port = device_get_binding(DT_GPIO_LEDS_RESET_GPIO_CONTROLLER);
    /* reset display */
-   gpio_pin_write(reset_port, DISPL_RESET_GPIO_PIN, 0);
+   gpio_pin_write(reset_port, DT_GPIO_LEDS_RESET_GPIO_PIN, 0);
    /* from datasheet, we need to wait 50ms for display to be reset */
  	k_sleep(50);
-   gpio_pin_write(reset_port, DISPL_RESET_GPIO_PIN, 1);
+   gpio_pin_write(reset_port, DT_GPIO_LEDS_RESET_GPIO_PIN, 1);
 }
 
 void SSD1351_hw_init( void ) {
@@ -53,38 +53,38 @@ void SSD1351_hw_init( void ) {
    struct device *data_port;
    struct device *reset_port;
 
-   data_port = device_get_binding(DISPL_DAT_GPIO_CONTROLLER_0);
-   reset_port = device_get_binding(DISPL_RESET_GPIO_CONTROLLER);
+   data_port = device_get_binding(DT_GPIO_LEDS_DATA_GPIO_CONTROLLER_0);
+   reset_port = device_get_binding(DT_GPIO_LEDS_RESET_GPIO_CONTROLLER);
 
-   gpio_pin_configure(data_port, DISPL_DAT_GPIO_PIN_0 , GPIO_DIR_OUT );
-   gpio_pin_configure(data_port, DISPL_DAT_GPIO_PIN_1 , GPIO_DIR_OUT );
-   gpio_pin_configure(data_port, DISPL_DAT_GPIO_PIN_2 , GPIO_DIR_OUT );
-   gpio_pin_configure(data_port, DISPL_DAT_GPIO_PIN_3 , GPIO_DIR_OUT );
-   gpio_pin_configure(data_port, DISPL_DAT_GPIO_PIN_4 , GPIO_DIR_OUT );
-   gpio_pin_configure(data_port, DISPL_DAT_GPIO_PIN_5 , GPIO_DIR_OUT );
-   gpio_pin_configure(data_port, DISPL_DAT_GPIO_PIN_6 , GPIO_DIR_OUT );
-   gpio_pin_configure(data_port, DISPL_DAT_GPIO_PIN_7 , GPIO_DIR_OUT );
-   gpio_pin_configure(data_port, DISPL_DAT_GPIO_PIN_8 , GPIO_DIR_OUT );
-   gpio_pin_configure(data_port, DISPL_DAT_GPIO_PIN_9 , GPIO_DIR_OUT );
-   gpio_pin_configure(data_port, DISPL_DAT_GPIO_PIN_10, GPIO_DIR_OUT );
-   gpio_pin_configure(data_port, DISPL_DAT_GPIO_PIN_11, GPIO_DIR_OUT );
-   gpio_pin_configure(data_port, DISPL_DAT_GPIO_PIN_12, GPIO_DIR_OUT );
+   gpio_pin_configure(data_port, DT_GPIO_LEDS_DATA_GPIO_PIN_0 , GPIO_DIR_OUT );
+   gpio_pin_configure(data_port, DT_GPIO_LEDS_DATA_GPIO_PIN_1 , GPIO_DIR_OUT );
+   gpio_pin_configure(data_port, DT_GPIO_LEDS_DATA_GPIO_PIN_2 , GPIO_DIR_OUT );
+   gpio_pin_configure(data_port, DT_GPIO_LEDS_DATA_GPIO_PIN_3 , GPIO_DIR_OUT );
+   gpio_pin_configure(data_port, DT_GPIO_LEDS_DATA_GPIO_PIN_4 , GPIO_DIR_OUT );
+   gpio_pin_configure(data_port, DT_GPIO_LEDS_DATA_GPIO_PIN_5 , GPIO_DIR_OUT );
+   gpio_pin_configure(data_port, DT_GPIO_LEDS_DATA_GPIO_PIN_6 , GPIO_DIR_OUT );
+   gpio_pin_configure(data_port, DT_GPIO_LEDS_DATA_GPIO_PIN_7 , GPIO_DIR_OUT );
+   gpio_pin_configure(data_port, DT_GPIO_LEDS_DATA_GPIO_PIN_8 , GPIO_DIR_OUT );
+   gpio_pin_configure(data_port, DT_GPIO_LEDS_DATA_GPIO_PIN_9 , GPIO_DIR_OUT );
+   gpio_pin_configure(data_port, DT_GPIO_LEDS_DATA_GPIO_PIN_10, GPIO_DIR_OUT );
+   gpio_pin_configure(data_port, DT_GPIO_LEDS_DATA_GPIO_PIN_11, GPIO_DIR_OUT );
+   gpio_pin_configure(data_port, DT_GPIO_LEDS_DATA_GPIO_PIN_12, GPIO_DIR_OUT );
 
-   gpio_pin_configure(reset_port, DISPL_RESET_GPIO_PIN, GPIO_DIR_OUT );
+   gpio_pin_configure(reset_port, DT_GPIO_LEDS_RESET_GPIO_PIN, GPIO_DIR_OUT );
 
-   gpio_pin_write(data_port, DISPL_DAT_GPIO_PIN_0,  1);
-   gpio_pin_write(data_port, DISPL_DAT_GPIO_PIN_1,  1);
-   gpio_pin_write(data_port, DISPL_DAT_GPIO_PIN_2,  1);
-   gpio_pin_write(data_port, DISPL_DAT_GPIO_PIN_3,  1);
-   gpio_pin_write(data_port, DISPL_DAT_GPIO_PIN_4,  1);
-   gpio_pin_write(data_port, DISPL_DAT_GPIO_PIN_5,  1);
-   gpio_pin_write(data_port, DISPL_DAT_GPIO_PIN_6,  1);
-   gpio_pin_write(data_port, DISPL_DAT_GPIO_PIN_7,  1);
-   gpio_pin_write(data_port, DISPL_DAT_GPIO_PIN_8,  1);
-   gpio_pin_write(data_port, DISPL_DAT_GPIO_PIN_9,  1);
-   gpio_pin_write(data_port, DISPL_DAT_GPIO_PIN_10, 1);
-   gpio_pin_write(data_port, DISPL_DAT_GPIO_PIN_11, 1);
-   gpio_pin_write(data_port, DISPL_DAT_GPIO_PIN_12, 1);
+   gpio_pin_write(data_port, DT_GPIO_LEDS_DATA_GPIO_PIN_0,  1);
+   gpio_pin_write(data_port, DT_GPIO_LEDS_DATA_GPIO_PIN_1,  1);
+   gpio_pin_write(data_port, DT_GPIO_LEDS_DATA_GPIO_PIN_2,  1);
+   gpio_pin_write(data_port, DT_GPIO_LEDS_DATA_GPIO_PIN_3,  1);
+   gpio_pin_write(data_port, DT_GPIO_LEDS_DATA_GPIO_PIN_4,  1);
+   gpio_pin_write(data_port, DT_GPIO_LEDS_DATA_GPIO_PIN_5,  1);
+   gpio_pin_write(data_port, DT_GPIO_LEDS_DATA_GPIO_PIN_6,  1);
+   gpio_pin_write(data_port, DT_GPIO_LEDS_DATA_GPIO_PIN_7,  1);
+   gpio_pin_write(data_port, DT_GPIO_LEDS_DATA_GPIO_PIN_8,  1);
+   gpio_pin_write(data_port, DT_GPIO_LEDS_DATA_GPIO_PIN_9,  1);
+   gpio_pin_write(data_port, DT_GPIO_LEDS_DATA_GPIO_PIN_10, 1);
+   gpio_pin_write(data_port, DT_GPIO_LEDS_DATA_GPIO_PIN_11, 1);
+   gpio_pin_write(data_port, DT_GPIO_LEDS_DATA_GPIO_PIN_12, 1);
 
    SSD1351_reset();
 }

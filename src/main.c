@@ -31,11 +31,18 @@ static void key_handler(struct k_work* item) {
         CONTAINER_OF(item, struct board_evt_info, work);
 		switch(the_device->evt)
 		{
-			case 0: printk("enc stop\n"); break;
-			case 1: printk("enc left\n"); break;
-			case 2: printk("enc left fast\n"); break;
-			case 3: printk("enc right\n"); break;
-			case 4: printk("enc right fast\n"); break;
+			case ENCODER_STOP: printk("enc stop\n"); break;
+			case ENCODER_LEFT: printk("enc left\n"); break;
+			case ENCODER_LEFT_FAST: printk("enc left fast\n"); break;
+			case ENCODER_RIGHT: printk("enc right\n"); break;
+			case ENCODER_RIGHT_FAST: printk("enc right fast\n"); break;
+			case KEY_TA1:
+			case KEY_TA2:
+			case KEY_TA3:
+			case KEY_TA4:
+			case KEY_TA5:
+			case KEY_TA6:
+			case KEY_TA7: printk("key %d\n", the_device->evt); break;
 		}
 };
 

@@ -28,18 +28,19 @@ struct board_evt_info {
 
 typedef void(*board_evt_handler)(struct k_work* item);
 
-#define LEDS_PORT LED_GPIO_CONTROLLER_0
-#define LED_GREEN LED_GPIO_PIN_0
-#define LED_RED   LED_GPIO_PIN_1
-#define BTN_PORT  BUTTON_GPIO_CONTROLLER_0
-#define BTN_TA1   BUTTON_GPIO_PIN_0
-#define BTN_TA2   BUTTON_GPIO_PIN_1
-#define BTN_TA3   BUTTON_GPIO_PIN_2
-#define BTN_TA4   BUTTON_GPIO_PIN_3
-#define BTN_TA5   BUTTON_GPIO_PIN_4
-#define BTN_TA6   BUTTON_GPIO_PIN_5
-#define BTN_DRA   BUTTON_GPIO_PIN_6
-#define BTN_DRB   BUTTON_GPIO_PIN_7
+#define LEDS_PORT   LED_GPIO_CONTROLLER_0
+#define LED_GREEN   LED_GPIO_PIN_0
+#define LED_RED     LED_GPIO_PIN_1
+#define BTN_PORT    DT_GPIO_KEYS_BUTTON_GPIO_CONTROLLER_0
+#define BTN_TA1     DT_GPIO_KEYS_BUTTON_GPIO_PIN_0
+#define BTN_TA2     DT_GPIO_KEYS_BUTTON_GPIO_PIN_1
+#define BTN_TA3     DT_GPIO_KEYS_BUTTON_GPIO_PIN_2
+#define BTN_TA4     DT_GPIO_KEYS_BUTTON_GPIO_PIN_3
+#define BTN_TA5     DT_GPIO_KEYS_BUTTON_GPIO_PIN_4
+#define BTN_TA6     DT_GPIO_KEYS_BUTTON_GPIO_PIN_5
+#define BTN_DRA     DT_GPIO_KEYS_BUTTON_GPIO_PIN_6
+#define BTN_DRB     DT_GPIO_KEYS_BUTTON_GPIO_PIN_7
+#define POWER_HOLD  DT_GPIO_LEDS_PIN_0_GPIO_PIN
 
 void board_init( board_evt_handler fn );
 void board_write_led(uint32_t pin, uint32_t val);
