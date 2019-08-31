@@ -16,7 +16,11 @@
 #include "statemgr.h"
 #include "keyboard.h"
 
+/* ui context */
 static UG_GUI gui;
+
+/* create the global system state */
+const struct system_state* state;
 
 /* driver function for ugui library */
 static UG_RESULT 
@@ -27,37 +31,34 @@ _HW_FillFrame(UG_S16 x1, UG_S16 y1, UG_S16 x2, UG_S16 y2, UG_COLOR c)
 }
 
 static void key_handler(struct k_work* item) {
-    struct board_evt_info *the_device =
-        CONTAINER_OF(item, struct board_evt_info, work);
+    struct board_evt_info *the_device = CONTAINER_OF(item, struct board_evt_info, work);
 		switch(the_device->evt)
 		{
-			case ENCODER_STOP: printk("enc stop\n"); break;
-			case ENCODER_LEFT: printk("enc left\n"); break;
-			case ENCODER_RIGHT: printk("enc right\n"); break;
-			case KEY_TA1:
-			case KEY_TA2:
-			case KEY_TA3:
-			case KEY_TA4:
-			case KEY_TA5:
-			case KEY_TA6:
-			case KEY_TA7: printk("key %d\n", the_device->evt); break;
+			case ENCODER_LEFT: state->update(EVT_ENC_DOWN, NULL); break;
+			case ENCODER_RIGHT: state->update(EVT_ENC_UP, NULL); break;
+			case KEY_TA1: state->update(EVT_KEY_FREQ, NULL); break;
+			case KEY_TA2: state->update(EVT_KEY_LEVEL, NULL); break;
+			case KEY_TA3: state->update(EVT_KEY_DUTY, NULL); break;
+			case KEY_TA4: state->update(EVT_KEY_MODE, NULL); break;
+			case KEY_TA5: state->update(EVT_KEY_COUNT, NULL); break;
+			case KEY_TA6: state->update(EVT_ENC_PUSH, NULL); break;
+			default: break;
 		}
 };
 
 /* entry point. initialize the system */
 void main(void)
 {
+	/* initialize the board */
 	board_init(key_handler);
 
+	/* initialize display */
 	SSD1351_init();
 	SSD1351_on();
-
 	UG_Init(&gui, SSD1351_pset, 128, 128);
   UG_DriverRegister(DRIVER_FILL_FRAME, _HW_FillFrame);
-
 	ui_init(&gui);
 
-	const struct system_state* state;
   state = state_init();
 
 	while(1)
