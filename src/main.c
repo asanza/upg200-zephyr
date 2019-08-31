@@ -34,20 +34,7 @@ _HW_FillFrame(UG_S16 x1, UG_S16 y1, UG_S16 x2, UG_S16 y2, UG_COLOR c)
 
 static void key_handler(struct k_work* item) {
     struct board_evt_info *the_device = CONTAINER_OF(item, struct board_evt_info, work);
-		switch(the_device->evt)
-		{
-			case ENCODER_LEFT: state->update(EVT_ENC_DOWN, NULL); break;
-			case ENCODER_RIGHT: state->update(EVT_ENC_UP, NULL); break;
-			case KEY_TA1: state->update(EVT_KEY_FREQ, NULL); break;
-			case KEY_TA2: state->update(EVT_KEY_LEVEL, NULL); break;
-			case KEY_TA3: state->update(EVT_KEY_DUTY, NULL); break;
-			case KEY_TA4: state->update(EVT_KEY_MODE, NULL); break;
-			case KEY_TA5: state->update(EVT_KEY_COUNT, NULL); break;
-			case KEY_TA6: state->update(EVT_ENC_PUSH, NULL); break;
-			default: break;
-		}
-
-		k_poll_signal_raise(&signal, 0x1337);
+		k_poll_signal_raise(&signal, the_device->evt);
 };
 
 /* entry point. initialize the system */
@@ -77,6 +64,22 @@ void main(void)
 	{
 		ui_update(state);
 		k_poll(events, 1, 250);
+		if( events[0].state == K_POLL_STATE_SIGNALED ) {
+			switch(events[0].signal->result)
+			{
+				case ENCODER_LEFT: state->update(EVT_ENC_DOWN, NULL); break;
+				case ENCODER_RIGHT: state->update(EVT_ENC_UP, NULL); break;
+				case KEY_TA1: state->update(EVT_KEY_FREQ, NULL); break;
+				case KEY_TA2: state->update(EVT_KEY_LEVEL, NULL); break;
+				case KEY_TA3: state->update(EVT_KEY_DUTY, NULL); break;
+				case KEY_TA4: state->update(EVT_KEY_MODE, NULL); break;
+				case KEY_TA5: state->update(EVT_KEY_COUNT, NULL); break;
+				case KEY_TA6: state->update(EVT_ENC_PUSH, NULL); break;
+				default: break;
+			}
+			events[0].signal->signaled = 0;
+			events[0].state = K_POLL_STATE_NOT_READY;
+		}
 	}
 }
 
