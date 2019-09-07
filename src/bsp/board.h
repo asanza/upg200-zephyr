@@ -35,6 +35,8 @@ enum board_evt {
 #define BTN_DRB     DT_GPIO_KEYS_BUTTON_GPIO_PIN_7
 #define POWER_HOLD  DT_GPIO_LEDS_PIN_0_GPIO_PIN
 
+#define SIGNAL_OUT  DT_ALIAS_SIGNAL_OUT_GPIO_PIN
+
 void board_init( struct k_poll_signal* signal );
 void board_write_led(uint32_t pin, uint32_t val);
 

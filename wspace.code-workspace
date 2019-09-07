@@ -5,12 +5,16 @@
 		},
 		{
 			"path": "/home/diego/Projects/zephyrproject/zephyr"
+		},
+		{
+			"path": "/home/diego/Projects/zephyrproject/modules/hal/stm32/stm32cube/stm32f1xx"
 		}
 	],
 	"settings": {
 		"files.associations": {
 			"printk.h": "c",
-			"signal.h": "c"
+			"signal.h": "c",
+			"adc.h": "c"
 		}
 	}
 }

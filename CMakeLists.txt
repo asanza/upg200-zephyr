@@ -18,6 +18,7 @@ zephyr_cc_option(-Og -g3 -gdwarf-2)
 target_include_directories(app PRIVATE src/drivers/display/ssd1351/include)
 target_include_directories(app PRIVATE src/drivers/encoder/include)
 target_include_directories(app PRIVATE src/lib/graphics/ugui/include)
+target_include_directories(app PRIVATE src/drivers/dac/include)
 
 target_sources(app PRIVATE src/main.c
   src/device.c
@@ -28,5 +29,6 @@ target_sources(app PRIVATE src/main.c
   src/drivers/encoder/src/encoder.c
   src/bsp/board.c
   src/lib/graphics/ugui/src/ugui.c
+  src/drivers/dac/dac_stm32f1/src/dac_stm32f1.c
 )
 

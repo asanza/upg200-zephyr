@@ -32,6 +32,9 @@
 		power_hold: pin_0 {
 			gpios = <&gpiob 1 GPIO_INT_ACTIVE_HIGH>;
 		};
+		signal_output: output {
+			gpios = <&gpioc 8 GPIO_INT_ACTIVE_LOW>;
+		};
 	};
 
 	gpio_keys {
@@ -83,6 +86,7 @@
 		button  = &buttons;
 		displ-reset = &displ_reset;
 		displ-dat   = &displ_dat;
+		signal-out  = &signal_output;
 	};
 };
 
