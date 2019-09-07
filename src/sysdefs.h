@@ -41,7 +41,8 @@ extern "C"
         EVT_KEY_COUNT,
         EVT_ENC_DOWN,
         EVT_ENC_UP,
-        EVT_ENC_PUSH
+        EVT_ENC_PUSH,
+        EVT_OUTPUT_INACTIVE,
     };
 
     struct system_parameters

@@ -17,6 +17,8 @@ enum board_evt {
   KEY_TA5,
   KEY_TA6,
   KEY_TA7,
+  OUTPUT_INACTIVE,
+  OUTPUT_ACTIVE
 };
 
 #define LEDS_PORT   LED_GPIO_CONTROLLER_0

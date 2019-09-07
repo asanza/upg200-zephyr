@@ -1,0 +1,16 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "/home/diego/Projects/zephyrproject/zephyr"
+		}
+	],
+	"settings": {
+		"files.associations": {
+			"printk.h": "c",
+			"signal.h": "c"
+		}
+	}
+}

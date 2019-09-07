@@ -206,6 +206,9 @@ static void update(enum system_event evt, void *args)
     }
     switch (evt)
     {
+    case EVT_OUTPUT_INACTIVE:
+        state.active = false;
+        break;
     case EVT_KEY_MODE:
         state.mode = !state.mode;
         state.adjust_setting = NONE;
