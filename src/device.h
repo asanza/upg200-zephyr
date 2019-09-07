@@ -6,10 +6,11 @@ extern "C"{
 #endif
 
 #include "sysdefs.h"
+#include "statemgr.h"
 
-void device_init( struct system_parameters* parameters );
+void device_init(const struct system_state* state);
 
-void device_update(struct system_parameters* parameters);
+void device_update(const struct system_state* state);
 
 #ifdef __cplusplus
 }

@@ -2,7 +2,6 @@
 
 #include <stdbool.h>
 #include "sysdefs.h"
-#include "device.h"
 
 struct limits
 {
@@ -153,7 +152,6 @@ static void adjust_value(struct priv_state *st, enum system_event evt)
             *setting -= st->position;
         }
     }
-    device_update(&st->parameters);
 }
 
 static void adjust_setting(struct priv_state *st, enum system_setting set)
@@ -333,6 +331,5 @@ static const struct system_state _systate = {
 const struct system_state* state_init(void)
 {
     load_state(&state);
-    device_init(&state.parameters);
     return &_systate;
 }

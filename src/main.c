@@ -14,7 +14,7 @@
 #include "ui.h"
 #include "sysdefs.h"
 #include "statemgr.h"
-#include "keyboard.h"
+#include "device.h"
 
 /* ui context */
 static UG_GUI gui;
@@ -84,7 +84,7 @@ void main(void)
 		k_poll(events, 1, 250);
 		update_state(state, &events[0]);
 		/* update device state */
-		// device_update(state);
+		device_update(state);
 	}
 }
 

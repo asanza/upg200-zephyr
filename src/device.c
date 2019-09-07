@@ -10,12 +10,12 @@ static inline void set_level(int level_mv)
     // dac_write_channel(dac, 0, dacval);
 }
 
-void device_init( struct system_parameters* params )
+void device_init( const struct system_state* state )
 {
     // dac = (struct dac_dev*) os_dev_lookup("dac1");
 }
 
-void device_update(struct system_parameters* params)
+void device_update(const struct system_state* state)
 {
     // if(state->get_active() == false)
     // {
@@ -23,5 +23,5 @@ void device_update(struct system_parameters* params)
     //      * to active */
     //     return;
     // } 
-    set_level(params->level);
+    // set_level(params->level);
 }
