@@ -86,6 +86,7 @@ static void handler(struct k_work* item) {
       }
     }
   }
+
   if(evt != ENCODER_STOP )
   {
     k_poll_signal_raise(signal, evt);
