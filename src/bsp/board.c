@@ -107,7 +107,8 @@ void board_init( struct k_poll_signal* s )
 	
   gpio_pin_configure(leds_port, LED_GREEN, GPIO_DIR_OUT);
 	gpio_pin_configure(leds_port, LED_RED, GPIO_DIR_OUT);
-	gpio_pin_configure(power_hold_port, POWER_HOLD, GPIO_DIR_OUT);
+	
+  gpio_pin_configure(power_hold_port, POWER_HOLD, GPIO_DIR_OUT);
   gpio_pin_configure(out_port, DT_ALIAS_SIGNAL_OUT_GPIO_PIN, GPIO_DIR_OUT);
 
 	gpio_init_callback(&gpio_cb, button_pressed, BIT(BTN_TA1) | BIT(BTN_TA2)

@@ -23,9 +23,9 @@ void dac_init(uint32_t val)
 
 	cfg.DAC_Trigger = DAC_TRIGGER_NONE;
 	cfg.DAC_OutputBuffer = DAC_OUTPUTBUFFER_ENABLE;
-	// HAL_DAC_ConfigChannel(&dac, &cfg, DAC_CHANNEL_1);
-  // HAL_DAC_Start(&dac, DAC_CHANNEL_1);
-	// HAL_DAC_SetValue(&dac, DAC_CHANNEL_1, DAC_ALIGN_12B_R, val);
+	HAL_DAC_ConfigChannel(&dac, &cfg, DAC_CHANNEL_1);
+  HAL_DAC_Start(&dac, DAC_CHANNEL_1);
+	HAL_DAC_SetValue(&dac, DAC_CHANNEL_1, DAC_ALIGN_12B_R, val);
 }
 
 void HAL_DAC_MspInit(DAC_HandleTypeDef* dacHandle)
@@ -39,12 +39,12 @@ void HAL_DAC_MspInit(DAC_HandleTypeDef* dacHandle)
 	GPIO_InitStruct.Pin = GPIO_PIN_4;
 	GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
 
-	// HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+	HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 }
 
 void dac_set_value_mv(uint32_t value)
 {
-	// HAL_DAC_SetValue(&dac, DAC_CHANNEL_1, DAC_ALIGN_12B_R, value);
+	HAL_DAC_SetValue(&dac, DAC_CHANNEL_1, DAC_ALIGN_12B_R, value);
 }
 
 uint32_t dac_get_value_mv( void )
