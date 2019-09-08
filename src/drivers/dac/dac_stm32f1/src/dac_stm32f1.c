@@ -44,7 +44,9 @@ void HAL_DAC_MspInit(DAC_HandleTypeDef* dacHandle)
 
 void dac_set_value_mv(uint32_t value)
 {
-	HAL_DAC_SetValue(&dac, DAC_CHANNEL_1, DAC_ALIGN_12B_R, value);
+	uint32_t val = value * ( 3727 - 1 ) / 6000;
+	printk("val: %d\n", val);
+	HAL_DAC_SetValue(&dac, DAC_CHANNEL_1, DAC_ALIGN_12B_R, val);
 }
 
 uint32_t dac_get_value_mv( void )

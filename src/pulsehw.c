@@ -14,7 +14,6 @@ static inline void set_level(int level_mv)
 void device_init( const struct system_state* state )
 {
     dac_init(state->get_level());
-    dac_set_value_mv(0xFFFFFFU);
     struct device* dev;
     dev = device_get_binding(DT_ALIAS_SIGNAL_OUT_GPIO_CONTROLLER);
     gpio_pin_write(dev, DT_ALIAS_SIGNAL_OUT_GPIO_PIN, 1);
@@ -22,6 +21,7 @@ void device_init( const struct system_state* state )
 
 void device_update(const struct system_state* state)
 {
+    dac_set_value_mv(state->get_level());
     // if(state->get_active() == false)
     // {
     //     /* only change state when changing state from inactive 

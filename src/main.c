@@ -33,7 +33,7 @@ _HW_FillFrame(UG_S16 x1, UG_S16 y1, UG_S16 x2, UG_S16 y2, UG_COLOR c)
 }
 
 /* process incomming event */
-static void 
+static bool 
 update_state(const struct system_state* state, struct k_poll_event* event)
 {
 		if( event->state == K_POLL_STATE_SIGNALED ) {
@@ -52,7 +52,9 @@ update_state(const struct system_state* state, struct k_poll_event* event)
 			}
 			event->signal->signaled = 0;
 			event->state = K_POLL_STATE_NOT_READY;
+			return true;
 		}
+	return false;
 }
 
 /* entry point. initialize the system */
@@ -84,9 +86,11 @@ void main(void)
 	{
 		ui_update(state);
 		k_poll(events, 1, 250);
-		update_state(state, &events[0]);
-		/* update device state */
-		device_update(state);
+		if( update_state(state, &events[0]) == true )
+		{
+			/* update device state */
+			device_update(state);
+		}
 	}
 }
 
