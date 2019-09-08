@@ -26,14 +26,14 @@ static const struct limits limits = {
     .max.count = 999,
     .max.duty = 99,
     .max.frequency = 999999,
-    .max.level = 999,
+    .max.level = 600,
     .max.pulse_time = 9999999,
     .max.pause_time = 9999999,
 
     .min.count = 1,
     .min.duty = 1,
     .min.frequency = 1,
-    .min.level = 1,
+    .min.level = 200,
     .min.pulse_time = 1,
     .min.pause_time = 1,
 };
