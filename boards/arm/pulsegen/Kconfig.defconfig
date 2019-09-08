@@ -7,6 +7,12 @@
 
 if BOARD_PULSEGEN
 
+config USE_STM32_HAL_DAC
+	default y
+
+config USE_STM32_HAL_DAC_EX
+	default y
+
 config BOARD
 	default "pulsegen"
 
