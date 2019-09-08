@@ -106,7 +106,7 @@ static void draw_pulse_screen(const struct system_state *state, bool blink)
     char str[30], *tmp;
     bool blk;
     uint32_t position;
-    sprintf(str, "%07lu", state->get_pulse_time());
+    sprintf(str, "%07u", state->get_pulse_time());
 
     blk = (state->get_adjust_setting(&position) == PULSE_TIME) && blink;
 
@@ -116,7 +116,7 @@ static void draw_pulse_screen(const struct system_state *state, bool blink)
     UG_SetForecolor(UISIM_RGB(255, 255, 255));
     UG_PutString(4, 10, tmp);
 
-    sprintf(str, "%07lu", state->get_pause_time());
+    sprintf(str, "%07u", state->get_pause_time());
 
     blk = (state->get_adjust_setting(&position) == PAUSE_TIME) && blink;
 
@@ -136,7 +136,7 @@ static void draw_pwm_screen(const struct system_state *state, bool blink)
     char str[30], *tmp;
     bool blk;
     uint32_t position;
-    sprintf(str, "%06lu", state->get_frequency());
+    sprintf(str, "%06u", state->get_frequency());
 
     blk = (state->get_adjust_setting(&position) == FREQUENCY) && blink;
 
@@ -146,7 +146,7 @@ static void draw_pwm_screen(const struct system_state *state, bool blink)
     UG_SetForecolor(UISIM_RGB(255, 255, 255));
     UG_PutString(4, 10, tmp);
 
-    sprintf(str, "%02lu", state->get_duty());
+    sprintf(str, "%02u", state->get_duty());
 
     blk = (state->get_adjust_setting(&position) == DUTY) && blink;
 
@@ -168,7 +168,7 @@ static void draw_level(const struct system_state *state, bool blink)
     UG_SetBackcolor(UISIM_RGB(0, 0, 0));
     UG_SetForecolor(UISIM_RGB(255, 255, 255));
 
-    sprintf(str, "%03lu", state->get_level() / 10);
+    sprintf(str, "%03u", state->get_level() / 10);
 
     blk = (state->get_adjust_setting(&position) == LEVEL) && blink;
 
@@ -184,7 +184,7 @@ static void draw_count(const struct system_state *state, bool blink)
     char str[30], *tmp;
     bool blk;
     uint32_t position;
-    sprintf(str, "%03lu", state->get_count());
+    sprintf(str, "%03u", state->get_count());
 
     blk = (state->get_adjust_setting(&position) == COUNT) && blink;
 
