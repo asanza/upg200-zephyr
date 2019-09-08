@@ -1,7 +1,8 @@
 #include "device.h"
-// #include <dac/dac.h>
-
-// static struct da c_dev* dac;
+#include "pulsehw.h"
+#include "bsp/board.h"
+#include <dac/dac.h>
+#include <gpio.h>
 
 static inline void set_level(int level_mv)
 {
@@ -12,7 +13,11 @@ static inline void set_level(int level_mv)
 
 void device_init( const struct system_state* state )
 {
-    // dac = (struct dac_dev*) os_dev_lookup("dac1");
+    dac_init(state->get_level());
+    dac_set_value_mv(0xFFFFFFU);
+    struct device* dev;
+    dev = device_get_binding(DT_ALIAS_SIGNAL_OUT_GPIO_CONTROLLER);
+    gpio_pin_write(dev, DT_ALIAS_SIGNAL_OUT_GPIO_PIN, 1);
 }
 
 void device_update(const struct system_state* state)

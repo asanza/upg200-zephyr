@@ -15,7 +15,9 @@
 extern "C" {
 #endif
 
-
+void dac_init( uint32_t val );
+void dac_set_value_mv( uint32_t val );
+uint32_t dac_get_value_mv( void );
 
 #ifdef __cplusplus
 }

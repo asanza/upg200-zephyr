@@ -21,7 +21,7 @@ target_include_directories(app PRIVATE src/lib/graphics/ugui/include)
 target_include_directories(app PRIVATE src/drivers/dac/include)
 
 target_sources(app PRIVATE src/main.c
-  src/device.c
+  src/pulsehw.c
   src/statemgr.c
   src/ui.c
   src/drivers/display/ssd1351/src/hw_deps.c

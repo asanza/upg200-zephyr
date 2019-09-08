@@ -14,7 +14,7 @@
 #include "ui.h"
 #include "sysdefs.h"
 #include "statemgr.h"
-#include "device.h"
+#include "pulsehw.h"
 
 /* ui context */
 static UG_GUI gui;
@@ -71,6 +71,8 @@ void main(void)
 	ui_init(&gui);
 
   state = state_init();
+
+	device_init(state);
 
 	struct k_poll_event events[1] = {
 		K_POLL_EVENT_INITIALIZER(K_POLL_TYPE_SIGNAL,
