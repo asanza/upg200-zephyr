@@ -2,7 +2,7 @@
 #include "pulsehw.h"
 #include "bsp/board.h"
 #include <dac/dac.h>
-#include <gpio.h>
+#include <drivers/gpio.h>
 
 void device_init( const struct system_state* state )
 {
@@ -12,7 +12,7 @@ void device_init( const struct system_state* state )
 void device_update(const struct system_state* state)
 {
     struct device* dev;
-    dev = device_get_binding(DT_ALIAS_SIGNAL_OUT_GPIO_CONTROLLER);
+    dev = device_get_binding(DT_ALIAS_SIGNAL_OUT_GPIOS_CONTROLLER);
     dac_set_value_mv(state->get_level());
     // if(state->get_active() == false)
     // {
@@ -23,8 +23,8 @@ void device_update(const struct system_state* state)
     // set_level(params->level);
     if( state->get_active() )
     {
-        gpio_pin_write(dev, DT_ALIAS_SIGNAL_OUT_GPIO_PIN, 1);
+        gpio_pin_write(dev, DT_ALIAS_SIGNAL_OUT_GPIOS_PIN, 1);
     } else {
-        gpio_pin_write(dev, DT_ALIAS_SIGNAL_OUT_GPIO_PIN, 0);
+        gpio_pin_write(dev, DT_ALIAS_SIGNAL_OUT_GPIOS_PIN, 0);
     }
 }

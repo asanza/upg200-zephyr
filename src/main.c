@@ -6,8 +6,7 @@
 
 #include <zephyr.h>
 #include <device.h>
-#include <gpio.h>
-#include <misc/printk.h>
+#include <sys/printk.h>
 #include <ssd1351/ssd1351.h>
 #include <ugui/ugui.h>
 #include "bsp/board.h"

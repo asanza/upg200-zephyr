@@ -9,7 +9,7 @@
 
 / {
 	model = "Advanced micro devices PULSEGEN";
-	compatible = "st,stm32f107rc";
+	compatible = "st,stm32f107";
 
 	chosen {
 		zephyr,console = &usart2;
@@ -21,21 +21,29 @@
 	leds {
 		compatible = "gpio-leds";
 		/* software assumes all leds located in the same port */
-		leds: led {
-			gpios = <&gpioa 6 GPIO_INT_ACTIVE_HIGH>, /* green led */
-							<&gpioa 5 GPIO_INT_ACTIVE_HIGH>; /* red led   */
+		green: green {
+			label = "ok";
+			gpios = <&gpioa 6 GPIO_INT_ACTIVE_HIGH>; /* green led */
+		};
+
+		red: red {
+			label = "error";
+			gpios = <&gpioa 5 GPIO_INT_ACTIVE_HIGH>; /* red led   */
 		};
 	};
 
 	digital_out {
 		compatible = "gpio-leds";
 		power_hold: pin_0 {
+			label = "power";
 			gpios = <&gpiob 1 GPIO_INT_ACTIVE_HIGH>;
 		};
 		signal_output: output_0 {
+			label = "signal";
 			gpios = <&gpioc 8 GPIO_INT_ACTIVE_LOW>;
 		};
 		dac_output: output_1 {
+			label = "dac";
 			gpios = <&gpioa 4 GPIO_INT_ACTIVE_LOW>;
 		};
 	};
@@ -44,6 +52,7 @@
 		compatible = "gpio-keys";
 		/* software assumes all buttons in the same port */
 		buttons: button {
+			label = "keys";
 			gpios = <&gpiob 8 GPIO_INT_ACTIVE_LOW>, /* TA1 */
 							<&gpiob 9 GPIO_INT_ACTIVE_LOW>, /* TA2 */
 							<&gpiob 10 GPIO_INT_ACTIVE_LOW>,/* TA3 */
@@ -84,7 +93,8 @@
 	};
 
 	aliases {
-		led   = &leds;
+		green-led   = &green;
+		red-led   = &red;
 		power-hold  = &power_hold;
 		button  = &buttons;
 		displ-reset = &displ_reset;
@@ -96,11 +106,9 @@
 
 &usart2 {
 	current-speed = <115200>;
-	pinctrl-0 = <&usart2_pins_a>;
-	pinctrl-names = "default";
-	status = "ok";
+	status = "okay";
 };
 
 &spi1 {
-      status = "ok";
+      status = "okay";
 };
