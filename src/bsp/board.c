@@ -19,11 +19,11 @@ struct board_evt_info {
   uint32_t evt;
 };
 
-#define BTN_GPIO_FLAGS ( GPIO_DIR_IN | GPIO_INT | GPIO_PUD_PULL_UP \
-                    | GPIO_INT_EDGE | GPIO_INT_ACTIVE_LOW )
+#define BTN_GPIO_FLAGS ( GPIO_INPUT | GPIO_INT_ENABLE | GPIO_PULL_UP \
+                    | GPIO_INT_EDGE | GPIO_INT_LOW_0 )
 
-#define ENC_GPIO_FLAGS ( GPIO_DIR_IN | GPIO_INT | GPIO_PUD_PULL_UP \
-                    | GPIO_INT_EDGE | GPIO_INT_ACTIVE_HIGH )
+#define ENC_GPIO_FLAGS ( GPIO_INPUT | GPIO_INT_ENABLE | GPIO_PULL_UP \
+                    | GPIO_INT_EDGE | GPIO_INT_HIGH_1 )
 
 static struct device* leds_port;
 static struct device* power_hold_port;
@@ -105,11 +105,11 @@ void board_init( struct k_poll_signal* s )
 	power_hold_port = device_get_binding(DT_GPIO_LEDS_PIN_0_GPIOS_CONTROLLER);
 	buttons_port = device_get_binding(BTN_PORT);
 	
-  gpio_pin_configure(leds_port, LED_GREEN, GPIO_DIR_OUT);
-	gpio_pin_configure(leds_port, LED_RED, GPIO_DIR_OUT);
+  gpio_pin_configure(leds_port, LED_GREEN, GPIO_OUTPUT);
+	gpio_pin_configure(leds_port, LED_RED, GPIO_OUTPUT);
 	
-  gpio_pin_configure(power_hold_port, POWER_HOLD, GPIO_DIR_OUT);
-  gpio_pin_configure(out_port, DT_ALIAS_SIGNAL_OUT_GPIOS_PIN, GPIO_DIR_OUT);
+  gpio_pin_configure(power_hold_port, POWER_HOLD, GPIO_OUTPUT);
+  gpio_pin_configure(out_port, DT_ALIAS_SIGNAL_OUT_GPIOS_PIN, GPIO_OUTPUT);
 
 	gpio_init_callback(&gpio_cb, button_pressed, BIT(BTN_TA1) | BIT(BTN_TA2)
     | BIT(BTN_TA3) | BIT(BTN_TA4) | BIT(BTN_TA5) | BIT(BTN_TA6) 

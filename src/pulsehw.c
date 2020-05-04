@@ -23,8 +23,8 @@ void device_update(const struct system_state* state)
     // set_level(params->level);
     if( state->get_active() )
     {
-        gpio_pin_write(dev, DT_ALIAS_SIGNAL_OUT_GPIOS_PIN, 1);
+        gpio_pin_set(dev, DT_ALIAS_SIGNAL_OUT_GPIOS_PIN, 1);
     } else {
-        gpio_pin_write(dev, DT_ALIAS_SIGNAL_OUT_GPIOS_PIN, 0);
+        gpio_pin_set(dev, DT_ALIAS_SIGNAL_OUT_GPIOS_PIN, 0);
     }
 }
