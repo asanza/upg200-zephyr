@@ -23,12 +23,12 @@
 		/* software assumes all leds located in the same port */
 		green: green {
 			label = "ok";
-			gpios = <&gpioa 6 GPIO_INT_ACTIVE_HIGH>; /* green led */
+			gpios = <&gpioa 6 GPIO_ACTIVE_HIGH>; /* green led */
 		};
 
 		red: red {
 			label = "error";
-			gpios = <&gpioa 5 GPIO_INT_ACTIVE_HIGH>; /* red led   */
+			gpios = <&gpioa 5 GPIO_ACTIVE_HIGH>; /* red led   */
 		};
 	};
 
@@ -36,15 +36,15 @@
 		compatible = "gpio-leds";
 		power_hold: pin_0 {
 			label = "power";
-			gpios = <&gpiob 1 GPIO_INT_ACTIVE_HIGH>;
+			gpios = <&gpiob 1 GPIO_ACTIVE_HIGH>;
 		};
 		signal_output: output_0 {
 			label = "signal";
-			gpios = <&gpioc 8 GPIO_INT_ACTIVE_LOW>;
+			gpios = <&gpioc 8 GPIO_ACTIVE_LOW>;
 		};
 		dac_output: output_1 {
 			label = "dac";
-			gpios = <&gpioa 4 GPIO_INT_ACTIVE_LOW>;
+			gpios = <&gpioa 4 GPIO_ACTIVE_LOW>;
 		};
 	};
 
@@ -53,14 +53,14 @@
 		/* software assumes all buttons in the same port */
 		buttons: button {
 			label = "keys";
-			gpios = <&gpiob 8 GPIO_INT_ACTIVE_LOW>, /* TA1 */
-							<&gpiob 9 GPIO_INT_ACTIVE_LOW>, /* TA2 */
-							<&gpiob 10 GPIO_INT_ACTIVE_LOW>,/* TA3 */
-							<&gpiob 11 GPIO_INT_ACTIVE_LOW>,/* TA4 */
-							<&gpiob 12 GPIO_INT_ACTIVE_LOW>,/* TA5 */
-							<&gpiob 13 GPIO_INT_ACTIVE_LOW>,/* TA6 */
-							<&gpiob 15 GPIO_INT_ACTIVE_LOW>,/* DR1_A */
-							<&gpiob 14 GPIO_INT_ACTIVE_LOW>;/* DR1_B */
+			gpios = <&gpiob 8 GPIO_ACTIVE_LOW>, /* TA1 */
+							<&gpiob 9 GPIO_ACTIVE_LOW>, /* TA2 */
+							<&gpiob 10 GPIO_ACTIVE_LOW>,/* TA3 */
+							<&gpiob 11 GPIO_ACTIVE_LOW>,/* TA4 */
+							<&gpiob 12 GPIO_ACTIVE_LOW>,/* TA5 */
+							<&gpiob 13 GPIO_ACTIVE_LOW>,/* TA6 */
+							<&gpiob 15 GPIO_ACTIVE_LOW>,/* DR1_A */
+							<&gpiob 14 GPIO_ACTIVE_LOW>;/* DR1_B */
 		};
 	};
 
@@ -68,7 +68,7 @@
 		compatible = "gpio-leds";
 		displ_reset: reset {
 			label="displ-reset";
-			gpios = <&gpioc 11 GPIO_INT_ACTIVE_HIGH>;
+			gpios = <&gpioc 11 GPIO_ACTIVE_HIGH>;
 		};
 		displ_dat: data {
 			label="displ-dat";
@@ -76,19 +76,19 @@
 			 * these should be all in the same port bc the driver asumes 
 			 * this for fast write to the display. (display on paralell port)
 			 */
-			gpios = <&gpioc 0 GPIO_INT_ACTIVE_HIGH>,
-							<&gpioc 1 GPIO_INT_ACTIVE_HIGH>,
-							<&gpioc 2 GPIO_INT_ACTIVE_HIGH>,
-							<&gpioc 3 GPIO_INT_ACTIVE_HIGH>,
-							<&gpioc 4 GPIO_INT_ACTIVE_HIGH>,
-							<&gpioc 5 GPIO_INT_ACTIVE_HIGH>,
-							<&gpioc 6 GPIO_INT_ACTIVE_HIGH>,
-							<&gpioc 7 GPIO_INT_ACTIVE_HIGH>,
-							<&gpioc 9 GPIO_INT_ACTIVE_HIGH>,
-							<&gpioc 10 GPIO_INT_ACTIVE_HIGH>,
-							<&gpioc 12 GPIO_INT_ACTIVE_HIGH>,
-							<&gpioc 13 GPIO_INT_ACTIVE_HIGH>,
-							<&gpioc 14 GPIO_INT_ACTIVE_HIGH>;
+			gpios = <&gpioc 0 GPIO_ACTIVE_HIGH>,
+							<&gpioc 1 GPIO_ACTIVE_HIGH>,
+							<&gpioc 2 GPIO_ACTIVE_HIGH>,
+							<&gpioc 3 GPIO_ACTIVE_HIGH>,
+							<&gpioc 4 GPIO_ACTIVE_HIGH>,
+							<&gpioc 5 GPIO_ACTIVE_HIGH>,
+							<&gpioc 6 GPIO_ACTIVE_HIGH>,
+							<&gpioc 7 GPIO_ACTIVE_HIGH>,
+							<&gpioc 9 GPIO_ACTIVE_HIGH>,
+							<&gpioc 10 GPIO_ACTIVE_HIGH>,
+							<&gpioc 12 GPIO_ACTIVE_HIGH>,
+							<&gpioc 13 GPIO_ACTIVE_HIGH>,
+							<&gpioc 14 GPIO_ACTIVE_HIGH>;
 		};
 	};
 

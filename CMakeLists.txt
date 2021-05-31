@@ -1,4 +1,5 @@
-cmake_minimum_required(VERSION 3.13)
+cmake_minimum_required(VERSION 3.13.1)
+
 
 # export compile commands
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
@@ -11,8 +12,10 @@ set(BOARD_ROOT ${CMAKE_CURRENT_LIST_DIR})
 # re-directed the 'boards' directory to a directory that only contains
 # this board.
 set(BOARD pulsegen)
-include($ENV{ZEPHYR_BASE}/cmake/app/boilerplate.cmake NO_POLICY_SCOPE)
-project(out_of_tree_board)
+
+find_package(Zephyr)
+
+project(pulsegen)
 zephyr_cc_option(-Og -g3 -gdwarf-2)
 
 target_include_directories(app PRIVATE src/drivers/display/ssd1351/include)

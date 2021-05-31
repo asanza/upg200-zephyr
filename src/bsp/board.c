@@ -99,17 +99,17 @@ void board_init( struct k_poll_signal* s )
 
   signal = s;
 
-  struct device* out_port = device_get_binding(DT_ALIAS_SIGNAL_OUT_GPIOS_CONTROLLER);
+  // struct device* out_port = device_get_binding(DT_ALIAS_SIGNAL_OUT_GPIOS_CONTROLLER);
 
   leds_port = device_get_binding(LEDS_PORT);
-	power_hold_port = device_get_binding(DT_GPIO_LEDS_PIN_0_GPIOS_CONTROLLER);
+	// power_hold_port = device_get_binding(DT_GPIO_LEDS_PIN_0_GPIOS_CONTROLLER);
 	buttons_port = device_get_binding(BTN_PORT);
 	
   gpio_pin_configure(leds_port, LED_GREEN, GPIO_OUTPUT);
 	gpio_pin_configure(leds_port, LED_RED, GPIO_OUTPUT);
 	
   gpio_pin_configure(power_hold_port, POWER_HOLD, GPIO_OUTPUT);
-  gpio_pin_configure(out_port, DT_ALIAS_SIGNAL_OUT_GPIOS_PIN, GPIO_OUTPUT);
+  // gpio_pin_configure(out_port, DT_ALIAS_SIGNAL_OUT_GPIOS_PIN, GPIO_OUTPUT);
 
 	gpio_init_callback(&gpio_cb, button_pressed, BIT(BTN_TA1) | BIT(BTN_TA2)
     | BIT(BTN_TA3) | BIT(BTN_TA4) | BIT(BTN_TA5) | BIT(BTN_TA6) 
@@ -121,14 +121,14 @@ void board_init( struct k_poll_signal* s )
   for( i = 0; i < ARRAY_SIZE(btn_array); i++)
   {
     gpio_pin_configure(buttons_port, btn_array[i], BTN_GPIO_FLAGS);
-  	gpio_enable_callback(buttons_port, btn_array[i]);
+  	// gpio_enable_callback(buttons_port, btn_array[i]);
   }
 
   gpio_pin_configure(buttons_port, BTN_DRA, ENC_GPIO_FLAGS);
-	gpio_enable_callback(buttons_port, BTN_DRA);
+	// gpio_enable_callback(buttons_port, BTN_DRA);
 
   gpio_pin_configure(buttons_port, BTN_DRB, ENC_GPIO_FLAGS);
-	gpio_enable_callback(buttons_port, BTN_DRB);
+	// gpio_enable_callback(buttons_port, BTN_DRB);
 
   gpio_pin_set(power_hold_port, POWER_HOLD, 1);
 

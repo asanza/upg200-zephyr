@@ -24,7 +24,7 @@ static void timeout(struct k_timer* timer);
 
 K_TIMER_DEFINE(enc_timer, timeout, NULL);
 
-#define ENC_TIMEOUT 100
+#define ENC_TIMEOUT (k_timeout_t) {100}
 
 static enc_state_handler enc_state_table[] = {
   do_enc_stop_state,
@@ -58,7 +58,7 @@ static enum enc_state do_enc_left_state(enum enc_state st, uint32_t sa, uint32_t
   assert(st == ENC_STOP);
   if(sa == 1 && sb == 1) {
     last_state = st;
-    k_timer_start(&enc_timer, ENC_TIMEOUT, 0);
+    k_timer_start(&enc_timer, ENC_TIMEOUT, K_NO_WAIT);
     return ENC_NONE;
   }
   return ENC_LEFT;
@@ -69,7 +69,7 @@ static enum enc_state do_enc_right_state(enum enc_state st, uint32_t sa, uint32_
   assert(st == ENC_STOP);
   if(sa == 1 && sb == 1){
     last_state = st;
-    k_timer_start(&enc_timer, ENC_TIMEOUT, 0);
+    k_timer_start(&enc_timer, ENC_TIMEOUT, K_NO_WAIT);
     return ENC_NONE;
   }
   return ENC_RIGHT;

@@ -25,6 +25,7 @@ config BOARD
 if UART_CONSOLE
 
 config UART_2
+	bool "Enable uart"
 	default y
 
 endif # UART_CONSOLE
@@ -32,9 +33,11 @@ endif # UART_CONSOLE
 if SPI
 
 config SPI_1
+	bool "Enable spi 1"
 	default y
 
 config SPI_2
+	bool "Enable spi 2"
 	default y
 
 endif
