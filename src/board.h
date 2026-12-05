@@ -28,6 +28,7 @@ enum board_evt {
 	OUTPUT_INACTIVE,
 	OUTPUT_ACTIVE,
 	SEQ_CATALOG_CHANGED, /* stored sequence added or removed */
+	REMOTE_REQUEST,      /* remote_call() waits for the main loop */
 };
 
 enum board_led {

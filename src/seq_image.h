@@ -62,6 +62,13 @@ int seq_image_parse(const void *image, size_t size, struct seq *out);
 /* Bytes of data after the header, 0 for an unknown type. */
 uint64_t seq_image_data_size(const struct seq_image_header *h);
 
+/**
+ * Describe a sequence as an image (to read it back): fill the header, CRC
+ * included, and return where its data is.
+ * @return the data, or NULL for an unknown type.
+ */
+const void *seq_image_make(const struct seq *s, struct seq_image_header *h, size_t *data_size);
+
 #ifdef __cplusplus
 }
 #endif

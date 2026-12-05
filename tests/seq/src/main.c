@@ -247,6 +247,30 @@ ZTEST(seq, test_image_errors)
 	zassert_str_equal(s.name, "a?b");
 }
 
+ZTEST(seq, test_image_make_roundtrip)
+{
+	/* every built-in serializes to an image that parses back the same */
+	for (uint32_t i = 0; i < seq_catalog_count(); i++) {
+		const struct seq *s = seq_catalog_get(i);
+		struct seq_image_header h;
+		struct seq back;
+		size_t size;
+		const void *data = seq_image_make(s, &h, &size);
+		static uint8_t img[SEQ_IMAGE_HEADER_SIZE + 1024];
+
+		zassert_not_null(data);
+		zassert_true(size <= sizeof(img) - SEQ_IMAGE_HEADER_SIZE, "%s too big", s->name);
+		memcpy(img, &h, sizeof(h));
+		memcpy(img + SEQ_IMAGE_HEADER_SIZE, data, size);
+
+		zassert_ok(seq_image_parse(img, SEQ_IMAGE_HEADER_SIZE + size, &back), "%s", s->name);
+		zassert_str_equal(back.name, s->name);
+		zassert_equal(back.type, s->type);
+		zassert_equal(back.n, s->n);
+		zassert_mem_equal(img + SEQ_IMAGE_HEADER_SIZE, data, size);
+	}
+}
+
 ZTEST(seq, test_catalog_stored_first)
 {
 	static const struct seq mine = {.name = "mine"};

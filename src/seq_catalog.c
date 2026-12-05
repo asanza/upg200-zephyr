@@ -13,6 +13,7 @@
 
 static K_MUTEX_DEFINE(catalog_lock);
 static const struct seq *stored;
+static uint32_t generation;
 
 /* 50 Hz sine: 256 samples of 10 bit duty (70.3 kHz carrier) at 12.8 kHz,
  * 512 + 511 * sin(2 pi i / 256)
@@ -94,7 +95,13 @@ void seq_catalog_set_stored(const struct seq *s)
 {
 	seq_catalog_lock();
 	stored = s;
+	generation++;
 	seq_catalog_unlock();
+}
+
+uint32_t seq_catalog_generation(void)
+{
+	return generation;
 }
 
 uint32_t seq_catalog_count(void)

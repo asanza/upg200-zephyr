@@ -6,6 +6,7 @@
 
 #include "board.h"
 #include "pulsehw.h"
+#include "remote.h"
 #include "seq_store.h"
 #include "statemgr.h"
 #include "sysdefs.h"
@@ -123,6 +124,11 @@ int main(void)
 
 		if (board_get_event(&evt, K_MSEC(sleep_ms)) == 0) {
 			enum system_event sys_evt = to_system_event(evt);
+
+			if (evt == REMOTE_REQUEST) {
+				remote_handle(state);
+				continue;
+			}
 
 			if (sys_evt != EVT_NONE) {
 				handle_event(state, sys_evt);

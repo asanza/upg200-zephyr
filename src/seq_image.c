@@ -76,3 +76,32 @@ int seq_image_parse(const void *image, size_t size, struct seq *out)
 
 	return 0;
 }
+
+const void *seq_image_make(const struct seq *s, struct seq_image_header *h, size_t *data_size)
+{
+	const void *data;
+
+	memset(h, 0, sizeof(*h));
+	h->magic = SEQ_IMAGE_MAGIC;
+	h->version = SEQ_IMAGE_VERSION;
+	h->type = s->type;
+	h->n = s->n;
+	strncpy(h->name, s->name, sizeof(h->name));
+
+	if (s->type == SEQ_TYPE_PULSES) {
+		h->param = s->pulses.tick_ns;
+		data = s->pulses.list;
+	} else if (s->type == SEQ_TYPE_TABLE) {
+		h->bits = s->table.bits;
+		h->param = s->table.sample_hz;
+		data = s->table.samples;
+	} else {
+		return NULL;
+	}
+
+	*data_size = (size_t)seq_image_data_size(h);
+	h->crc = crc32_ieee((const uint8_t *)h, offsetof(struct seq_image_header, crc));
+	h->crc = crc32_ieee_update(h->crc, data, *data_size);
+
+	return data;
+}

@@ -1,5 +1,6 @@
 #include "statemgr.h"
 
+#include <errno.h>
 #include <stdbool.h>
 #include "seq_catalog.h"
 #include "sysdefs.h"
@@ -397,6 +398,105 @@ static void set_param(enum system_setting param, uint32_t value)
     }
 }
 
+static bool in_range(uint32_t value, uint32_t min, uint32_t max)
+{
+    return value >= min && value <= max;
+}
+
+static int remote_set(enum remote_key key, uint32_t value, enum state_action *action)
+{
+    struct system_parameters *p = &state.parameters;
+    /* what each mode plays: changing it while it runs stops the output */
+    bool stops = false;
+
+    switch (key)
+    {
+    case REMOTE_MODE:
+        if (value >= MODE_COUNT)
+        {
+            return -EINVAL;
+        }
+        stops = state.mode != value;
+        state.mode = value;
+        state.adjust_setting = NONE;
+        break;
+    case REMOTE_ARM:
+    case REMOTE_INVERT:
+        if (value > 1)
+        {
+            return -EINVAL;
+        }
+        if (key == REMOTE_ARM)
+        {
+            state.armed = value;
+        }
+        else
+        {
+            state.inverted = value;
+        }
+        break;
+    case REMOTE_ON:
+    case REMOTE_OFF:
+        if (!in_range(value, limits.min.pulse_time, limits.max.pulse_time))
+        {
+            return -EINVAL;
+        }
+        *(key == REMOTE_ON ? &p->pulse_time : &p->pause_time) = value;
+        stops = state.mode == PULSE;
+        break;
+    case REMOTE_COUNT:
+        if (!in_range(value, limits.min.count, limits.max.count))
+        {
+            return -EINVAL;
+        }
+        p->count = value;
+        stops = state.mode == PULSE;
+        break;
+    case REMOTE_FREQ:
+        if (!in_range(value, limits.min.frequency, limits.max.frequency))
+        {
+            return -EINVAL;
+        }
+        p->frequency = value;
+        break;
+    case REMOTE_DUTY:
+        if (!in_range(value, limits.min.duty, limits.max.duty))
+        {
+            return -EINVAL;
+        }
+        p->duty = value;
+        break;
+    case REMOTE_LEVEL:
+        if (value % 10 != 0 || !in_range(value / 10, limits.min.level, limits.max.level))
+        {
+            return -EINVAL;
+        }
+        p->level = value / 10;
+        break;
+    case REMOTE_SEQ:
+        if (value >= seq_catalog_count())
+        {
+            return -EINVAL;
+        }
+        p->sequence = value;
+        stops = state.mode == SEQ;
+        break;
+    case REMOTE_REPEAT:
+        if (!in_range(value, limits.min.repeat, limits.max.repeat))
+        {
+            return -EINVAL;
+        }
+        p->repeat = value;
+        stops = state.mode == SEQ;
+        break;
+    default:
+        return -EINVAL;
+    }
+
+    *action = stops ? ACTION_STOP : ACTION_NONE;
+    return 0;
+}
+
 static const struct system_state _systate = {
     .get_active = get_active,
     .get_armed = get_armed,
@@ -415,6 +515,7 @@ static const struct system_state _systate = {
     .get_adjust_setting = get_adjust_setting,
     .update = update,
     .set_parameter = set_param,
+    .remote_set = remote_set,
 };
 
 const struct system_state* state_init(void)

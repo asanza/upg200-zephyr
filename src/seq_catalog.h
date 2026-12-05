@@ -24,6 +24,9 @@ void seq_catalog_set_stored(const struct seq *s);
 
 uint32_t seq_catalog_count(void);
 
+/* Changes whenever the stored sequence is set or removed. */
+uint32_t seq_catalog_generation(void);
+
 /* NULL for an index out of range. */
 const struct seq *seq_catalog_get(uint32_t index);
 

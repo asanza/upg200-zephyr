@@ -38,6 +38,13 @@ extern "C"
         enum system_setting (*get_adjust_setting)(uint32_t *position);
         enum state_action (*update)(enum system_event evt, void *args);
         void (*set_parameter)(enum system_setting param, uint32_t value);
+        /**
+         * Set a value as from the front panel, but directly (remote
+         * control). Same limits, and the same output rule: changing what
+         * the running mode plays stops the output, the rest is live.
+         * @return 0, or -EINVAL for an unknown key or out of range value.
+         */
+        int (*remote_set)(enum remote_key key, uint32_t value, enum state_action *action);
     };
 
     const struct system_state* state_init( void );
