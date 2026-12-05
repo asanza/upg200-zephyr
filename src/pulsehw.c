@@ -6,8 +6,11 @@
 
 #include "pulsehw.h"
 
+#include <errno.h>
+
 #include "pulse_calc.h"
 #include "pulse_engine.h"
+#include "seq_catalog.h"
 
 #include <zephyr/device.h>
 #include <zephyr/drivers/dac.h>
@@ -22,6 +25,8 @@ static const struct device *const dac = DEVICE_DT_GET(DT_IO_CHANNELS_CTLR(ZEPHYR
 #define DAC_RESOLUTION 12
 
 static uint64_t pwm_actual_mhz;
+static struct seq_play seq_play;
+static int seq_err = -EINVAL;
 
 /*
  * +Uvar = 2 x Vdac (IC5A), Vdac = code / 4096 x 3.3 V.
@@ -66,20 +71,49 @@ int pulsehw_init(void (*state_cb)(bool running))
 	return 0;
 }
 
+/* SEQ mode: prepare the selected sequence; on error nothing can start. */
+static void apply_seq(const struct system_state *state)
+{
+	static const struct pulse_timing nothing;
+	const struct seq *s = seq_catalog_get(state->get_sequence());
+
+	seq_err = seq_prepare(s, pulse_engine_timer_hz(), pulse_engine_sample_timer_hz(),
+			      state->get_repeat(), &seq_play);
+	if (seq_err < 0) {
+		LOG_WRN("sequence %u can't be played (%d)", state->get_sequence(), seq_err);
+		pulse_engine_set_timing(&nothing);
+		return;
+	}
+
+	if (seq_play.type == SEQ_TYPE_TABLE) {
+		pulse_engine_set_table(&seq_play.table);
+	} else {
+		pulse_engine_set_timing(&seq_play.timing);
+	}
+}
+
 void pulsehw_apply(const struct system_state *state)
 {
 	uint32_t timer_hz = pulse_engine_timer_hz();
 	struct pulse_timing t;
-	int ret;
+	int ret = 0;
 
 	set_level_mv(state->get_level());
+	pulse_engine_set_inverted(state->get_inverted());
+	pulse_engine_set_armed(state->get_armed());
 
-	if (state->get_mode() == PWM) {
+	switch (state->get_mode()) {
+	case PWM:
 		ret = pulse_calc_pwm(timer_hz, state->get_frequency(), state->get_duty(), &t,
 				     &pwm_actual_mhz);
-	} else {
+		break;
+	case PULSE:
 		ret = pulse_calc_pulse(timer_hz, state->get_pulse_time(), state->get_pause_time(),
 				       state->get_count(), &t);
+		break;
+	default:
+		apply_seq(state);
+		return;
 	}
 
 	if (ret < 0) {
@@ -88,8 +122,6 @@ void pulsehw_apply(const struct system_state *state)
 	}
 
 	pulse_engine_set_timing(&t);
-	pulse_engine_set_inverted(state->get_inverted());
-	pulse_engine_set_armed(state->get_armed());
 }
 
 int pulsehw_start(void)
@@ -110,4 +142,10 @@ bool pulsehw_running(void)
 uint64_t pulsehw_pwm_actual_mhz(void)
 {
 	return pwm_actual_mhz;
+}
+
+const struct seq_play *pulsehw_seq_play(int *err)
+{
+	*err = seq_err;
+	return &seq_play;
 }

@@ -11,7 +11,9 @@ extern "C"
     enum mode
     {
         PULSE,
-        PWM
+        PWM,
+        SEQ,
+        MODE_COUNT
     };
 
     enum error
@@ -28,6 +30,8 @@ extern "C"
         COUNT,
         FREQUENCY,
         DUTY,
+        SEQUENCE,
+        REPEAT,
         NONE
     };
 
@@ -64,6 +68,8 @@ extern "C"
         uint32_t duty;       /* percent */
         uint32_t level;      /* 10 mV units */
         uint32_t count;      /* 0 = continuous */
+        uint32_t sequence;   /* index in the sequence catalog */
+        uint32_t repeat;     /* sequence passes per start, 0 = loop */
     };
 
 #ifdef __cplusplus

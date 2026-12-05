@@ -38,6 +38,7 @@ void ui_fmt_freq_mhz(char *out, size_t len, uint64_t mhz); /* "486.486 kHz", "0.
 void ui_fmt_level(char *out, size_t len, uint32_t l10mv); /* "3.40 V" */
 void ui_fmt_duty(char *out, size_t len, uint32_t pct);    /* "50 %" */
 void ui_fmt_count(char *out, size_t len, uint32_t count); /* "cont.", "12" */
+void ui_fmt_duration_ns(char *out, size_t len, uint64_t ns); /* "2.36 ms", "3.4 s" */
 
 struct ui_point {
 	int32_t x;

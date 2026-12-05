@@ -26,6 +26,9 @@ extern "C"
         uint32_t (*get_duty)(void);
         uint32_t (*get_level)(void);
         uint32_t (*get_count)(void);
+        /* sequence */
+        uint32_t (*get_sequence)(void);
+        uint32_t (*get_repeat)(void);
         /**
          * @brief Return which setting is being adjusted. 
          * The position return value is which position in the 

@@ -1,6 +1,7 @@
 #include "statemgr.h"
 
 #include <stdbool.h>
+#include "seq_catalog.h"
 #include "sysdefs.h"
 
 struct limits
@@ -25,6 +26,7 @@ static struct priv_state state;
 
 static const struct limits limits = {
     .max.count = 9999,
+    .max.repeat = 9999,
     .max.duty = 100,
     .max.frequency = 500000,
     .max.level = 600,
@@ -32,6 +34,7 @@ static const struct limits limits = {
     .max.pause_time = 9999999,
 
     .min.count = 0,
+    .min.repeat = 0,
     .min.duty = 0,
     .min.frequency = 1,
     .min.level = 200,
@@ -98,6 +101,16 @@ static uint32_t get_count(void)
     return state.parameters.count;
 }
 
+static uint32_t get_sequence(void)
+{
+    return state.parameters.sequence;
+}
+
+static uint32_t get_repeat(void)
+{
+    return state.parameters.repeat;
+}
+
 static enum system_setting get_adjust_setting(uint32_t *position)
 {
     *position = state.position;
@@ -107,6 +120,21 @@ static enum system_setting get_adjust_setting(uint32_t *position)
 static void adjust_value(struct priv_state *st, enum system_event evt)
 {
     uint32_t *setting = 0, lim_max = 0, lim_min = 0;
+
+    if (st->adjust_setting == SEQUENCE)
+    {
+        /* step through the catalog, wrapping around */
+        uint32_t n = seq_catalog_count();
+
+        if (n > 0)
+        {
+            st->parameters.sequence = evt == EVT_ENC_UP
+                ? (st->parameters.sequence + 1) % n
+                : (st->parameters.sequence + n - 1) % n;
+        }
+        return;
+    }
+
     switch (st->adjust_setting)
     {
     case PULSE_TIME:
@@ -139,6 +167,12 @@ static void adjust_value(struct priv_state *st, enum system_event evt)
         lim_max = limits.max.duty;
         lim_min = limits.min.duty;
         break;
+    case REPEAT:
+        setting = &st->parameters.repeat;
+        lim_max = limits.max.repeat;
+        lim_min = limits.min.repeat;
+        break;
+    case SEQUENCE:
     case NONE:
         return;
     }
@@ -183,6 +217,13 @@ static void adjust_setting(struct priv_state *st, enum system_setting set)
     case DUTY:
         lim_max = limits.max.duty;
         break;
+    case REPEAT:
+        lim_max = limits.max.repeat;
+        break;
+    case SEQUENCE:
+        /* no digits: a second press deselects */
+        lim_max = 1;
+        break;
     case NONE:
         lim_max = 0;
         break;
@@ -213,10 +254,15 @@ static enum state_action update(enum system_event evt, void *args)
         state.active = false;
         break;
     case EVT_KEY_MODE:
-        state.mode = !state.mode;
+        state.mode = (state.mode + 1) % MODE_COUNT;
         state.adjust_setting = NONE;
         return ACTION_STOP;
     case EVT_KEY_FREQ:
+        if (state.mode == SEQ)
+        {
+            adjust_setting(&state, SEQUENCE);
+            return ACTION_STOP;
+        }
         if (state.mode == PWM)
         {
             /* PWM follows changes live */
@@ -226,6 +272,10 @@ static enum state_action update(enum system_event evt, void *args)
         adjust_setting(&state, PULSE_TIME);
         return ACTION_STOP;
     case EVT_KEY_DUTY:
+        if (state.mode == SEQ)
+        {
+            break;
+        }
         if (state.mode == PWM)
         {
             adjust_setting(&state, DUTY);
@@ -237,6 +287,11 @@ static enum state_action update(enum system_event evt, void *args)
         if (state.mode == PULSE)
         {
             adjust_setting(&state, COUNT);
+            return ACTION_STOP;
+        }
+        if (state.mode == SEQ)
+        {
+            adjust_setting(&state, REPEAT);
             return ACTION_STOP;
         }
         break;
@@ -251,10 +306,13 @@ static enum state_action update(enum system_event evt, void *args)
         state.inverted = !state.inverted;
         break;
     case EVT_ENC_DOWN:
-        adjust_value(&state, EVT_ENC_DOWN);
-        break;
     case EVT_ENC_UP:
-        adjust_value(&state, EVT_ENC_UP);
+        adjust_value(&state, evt);
+        if (state.adjust_setting == SEQUENCE)
+        {
+            /* a different sequence never continues the running one */
+            return ACTION_STOP;
+        }
         break;
     case EVT_ENC_PUSH:
         state.adjust_setting = NONE;
@@ -273,6 +331,8 @@ static void load_state(struct priv_state *st)
     st->parameters.pulse_time = 1000;
     st->parameters.pause_time = 1000;
     st->parameters.count = 0;
+    st->parameters.sequence = 0;
+    st->parameters.repeat = 0;
     st->adjust_setting = NONE;
 }
 
@@ -316,6 +376,18 @@ static void set_param(enum system_setting param, uint32_t value)
             state.parameters.duty = value;
         }
         break;
+    case SEQUENCE:
+        if (value < seq_catalog_count())
+        {
+            state.parameters.sequence = value;
+        }
+        break;
+    case REPEAT:
+        if (value <= limits.max.repeat)
+        {
+            state.parameters.repeat = value;
+        }
+        break;
     case NONE:
         break;
     }
@@ -334,6 +406,8 @@ static const struct system_state _systate = {
     .get_duty = get_duty,
     .get_level = get_level,
     .get_count = get_count,
+    .get_sequence = get_sequence,
+    .get_repeat = get_repeat,
     .get_adjust_setting = get_adjust_setting,
     .update = update,
     .set_parameter = set_param,

@@ -4,6 +4,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "seq.h"
 #include "statemgr.h"
 #include "sysdefs.h"
 
@@ -23,6 +24,12 @@ bool pulsehw_running(void);
 
 /* PWM frequency actually produced for the last applied settings, in mHz. */
 uint64_t pulsehw_pwm_actual_mhz(void);
+
+/*
+ * The sequence as prepared by the last apply in SEQ mode. @p err receives
+ * 0, or why it can't be played (see seq_prepare()).
+ */
+const struct seq_play *pulsehw_seq_play(int *err);
 
 #ifdef __cplusplus
 }
