@@ -18,6 +18,7 @@
 	compatible = "elv,upg200";
 
 	chosen {
+		zephyr,display = &oled;
 		zephyr,console = &usart2;
 		zephyr,shell-uart = &usart2;
 		zephyr,sram = &sram0;
@@ -134,28 +135,58 @@
 
 		/* DAC out sets +Uvar = 2 x Vdac (IC5A) */
 		io-channels = <&dac1 1>;
+	};
 
-		/*
-		 * SSD1351 OLED, 8080 8-bit parallel bus. The driver writes to
-		 * the port registers directly, so all of these must be on the
-		 * same port and D0..D7 must be on pins 0..7 (checked at build
-		 * time).
-		 */
-		display-data-gpios = <&gpioc 0 GPIO_ACTIVE_HIGH>,
-				     <&gpioc 1 GPIO_ACTIVE_HIGH>,
-				     <&gpioc 2 GPIO_ACTIVE_HIGH>,
-				     <&gpioc 3 GPIO_ACTIVE_HIGH>,
-				     <&gpioc 4 GPIO_ACTIVE_HIGH>,
-				     <&gpioc 5 GPIO_ACTIVE_HIGH>,
-				     <&gpioc 6 GPIO_ACTIVE_HIGH>,
-				     <&gpioc 7 GPIO_ACTIVE_HIGH>;
-		display-wr-gpios = <&gpioc 9 GPIO_ACTIVE_HIGH>;		/* R/W */
-		display-rd-gpios = <&gpioc 10 GPIO_ACTIVE_HIGH>;	/* E/RD */
-		display-reset-gpios = <&gpioc 11 GPIO_ACTIVE_LOW>;	/* RES */
-		display-dc-gpios = <&gpioc 12 GPIO_ACTIVE_HIGH>;	/* D/C */
-		display-cs-gpios = <&gpioc 13 GPIO_ACTIVE_HIGH>;	/* CS */
-		/* the display logic supply is fed from a port pin */
-		display-vddio-gpios = <&gpioc 14 GPIO_ACTIVE_HIGH>;
+	/*
+	 * Display board: 128x128 SSD1351 OLED on an 8080 8-bit parallel bus.
+	 * The controller logic supply (VDDIO) is fed from PC14.
+	 */
+	oled_vddio: oled-vddio {
+		compatible = "regulator-fixed";
+		regulator-name = "oled-vddio";
+		enable-gpios = <&gpioc 14 GPIO_ACTIVE_HIGH>;
+		startup-delay-us = <10000>;
+		regulator-boot-on;
+		regulator-always-on;
+	};
+
+	oled_bus: oled-bus {
+		compatible = "elv,upg200-oled-bus";
+		data-gpios = <&gpioc 0 GPIO_ACTIVE_HIGH>,
+			     <&gpioc 1 GPIO_ACTIVE_HIGH>,
+			     <&gpioc 2 GPIO_ACTIVE_HIGH>,
+			     <&gpioc 3 GPIO_ACTIVE_HIGH>,
+			     <&gpioc 4 GPIO_ACTIVE_HIGH>,
+			     <&gpioc 5 GPIO_ACTIVE_HIGH>,
+			     <&gpioc 6 GPIO_ACTIVE_HIGH>,
+			     <&gpioc 7 GPIO_ACTIVE_HIGH>;
+		wr-gpios = <&gpioc 9 GPIO_ACTIVE_LOW>;		/* R/W, latch on rising edge */
+		rd-gpios = <&gpioc 10 GPIO_ACTIVE_LOW>;		/* E/RD */
+		reset-gpios = <&gpioc 11 GPIO_ACTIVE_LOW>;	/* RES */
+		dc-gpios = <&gpioc 12 GPIO_ACTIVE_HIGH>;	/* D/C, low = command */
+		cs-gpios = <&gpioc 13 GPIO_ACTIVE_LOW>;		/* CS */
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		oled: ssd1351@0 {
+			compatible = "solomon,ssd1351";
+			reg = <0>;
+			mipi-max-frequency = <10000000>;
+			mipi-mode = "MIPI_DBI_MODE_8080_BUS_8_BIT";
+			width = <128>;
+			height = <128>;
+			/* panel settings from the original ELV init sequence */
+			oscillator-freq = <0xFF>;
+			multiplex-ratio = <127>;
+			display-offset = <0>;
+			start-line = <0>;
+			remap-value = <0x74>;
+			phase-length = <0x32>;
+			precharge-voltage = <0x17>;
+			precharge-time = <0x01>;
+			vcomh-voltage = <0x05>;
+			current-att = <0x0F>;
+		};
 	};
 
 	aliases {
