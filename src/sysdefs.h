@@ -53,6 +53,22 @@ extern "C"
         EVT_SEQ_CHANGED,
     };
 
+    /* Settings that can be set remotely (dev set). */
+    enum remote_key
+    {
+        REMOTE_MODE,   /* enum mode */
+        REMOTE_ARM,    /* 0/1 */
+        REMOTE_INVERT, /* 0/1 */
+        REMOTE_ON,     /* 10 us units */
+        REMOTE_OFF,    /* 10 us units */
+        REMOTE_COUNT,  /* pulses per start, 0 = continuous */
+        REMOTE_FREQ,   /* Hz */
+        REMOTE_DUTY,   /* percent */
+        REMOTE_LEVEL,  /* mV, multiple of 10 */
+        REMOTE_SEQ,    /* catalog index */
+        REMOTE_REPEAT, /* sequence passes per start, 0 = loop */
+    };
+
     /* What the caller has to do with the output after an event. */
     enum state_action
     {

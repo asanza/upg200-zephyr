@@ -32,6 +32,8 @@ target_sources(app PRIVATE
   src/seq_image.c
   src/seq_store.c
   src/seq_shell.c
+  src/remote.c
+  src/remote_shell.c
   src/statemgr.c
   src/ui.c
   src/ui_format.c
