@@ -1,0 +1,20 @@
+# West manifest: the Zephyr revision and the modules this firmware needs.
+# CI uses it; it also sets up a fresh workspace (see README.md).
+manifest:
+  self:
+    path: upg200-zephyr
+
+  remotes:
+    - name: zephyrproject-rtos
+      url-base: https://github.com/zephyrproject-rtos
+
+  projects:
+    - name: zephyr
+      remote: zephyrproject-rtos
+      revision: 8cc21f384ff2215d76c0562884f8b73dd6df3e86
+      import:
+        name-allowlist:
+          - cmsis
+          - cmsis_6
+          - hal_stm32
+          - lvgl
