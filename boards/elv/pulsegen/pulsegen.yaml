@@ -1,12 +1,14 @@
 identifier: pulsegen
-name: PULSEGEN
+name: ELV UPG 200 pulse generator
 type: mcu
 arch: arm
 toolchain:
   - zephyr
   - gnuarmemb
-  - xtools
 ram: 64
 flash: 256
 supported:
+  - dac
   - gpio
+  - input
+  - uart

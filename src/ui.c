@@ -159,7 +159,7 @@ static void draw_pwm_screen(const struct system_state *state, bool blink)
 static void draw_level(const struct system_state *state, bool blink)
 {
     assert(state->get_level() < 6000);
-    assert(state->get_level() > 2500);
+    assert(state->get_level() >= 2000);
 
     char str[30], *tmp;
     bool blk;

@@ -1,0 +1,5 @@
+board:
+  name: pulsegen
+  full_name: ELV UPG 200 universal pulse generator
+  socs:
+    - name: stm32f107xc

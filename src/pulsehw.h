@@ -1,19 +1,19 @@
-#ifndef DEVICE_H
-#define DEVICE_H
-#ifdef __cplusplus
+#ifndef PULSEHW_H
+#define PULSEHW_H
 
-extern "C"{
+#include "statemgr.h"
+#include "sysdefs.h"
+
+#ifdef __cplusplus
+extern "C" {
 #endif
 
-#include "sysdefs.h"
-#include "statemgr.h"
+int pulsehw_init(const struct system_state *state);
 
-void device_init(const struct system_state* state);
-
-void device_update(const struct system_state* state);
+void pulsehw_update(const struct system_state *state);
 
 #ifdef __cplusplus
 }
 #endif
 
-#endif /* DEVICE_H */
+#endif /* PULSEHW_H */

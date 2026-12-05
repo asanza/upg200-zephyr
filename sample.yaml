@@ -1,0 +1,8 @@
+sample:
+  name: UPG 200 pulse generator firmware
+tests:
+  app.pulsegen:
+    build_only: true
+    platform_allow: pulsegen
+    integration_platforms:
+      - pulsegen

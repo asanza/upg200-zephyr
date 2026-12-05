@@ -74,10 +74,7 @@
  #define Set_Write_RAM() SSD1351_write_command(CMD_WRITERAM) // Enable MCU to Write into RAM
  #define Set_Read_RAM()  SSD1351_write_command(CMD_READRAM)  // Enable MCU to Read from RAM
 
- static void _delay(uint8_t ms) {
-     //TODO: Implement me!
-     assert(0);
- }
+ #define _delay(ms) SSD1351_delay_ms(ms)
 
  static void Set_Remap_Format(unsigned char d)
  {

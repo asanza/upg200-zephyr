@@ -53,7 +53,7 @@ extern "C"
         uint32_t duty;
         uint32_t level;
         uint32_t count;
-    }__attribute__((__packed__));
+    };
 
 #ifdef __cplusplus
 }
