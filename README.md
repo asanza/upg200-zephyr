@@ -6,6 +6,8 @@ Replacement firmware for the ELV UPG 200 universal pulse generator
 (ELVjournal 1/2014, kit #1271), built on [Zephyr](https://zephyrproject.org),
 and a desktop companion app that controls it over USB.
 
+<img src="doc/images/device.jpg" alt="The UPG 200 running this firmware in pulse mode: 10.02 ms on, 10 ms off, continuous, 3.40 V" width="300" align="right">
+
 ## Features
 
 - **Pulse mode:** on and off times from 10 µs to 99.99999 s in 10 µs steps,
@@ -143,6 +145,8 @@ cd electron && npm test
 ```
 
 ## Companion app
+
+![The companion app showing a PWM modulation table loaded from a file, with its parameters, playability check and waveform](doc/images/companion-app.png)
 
 See [`electron/README.md`](electron/README.md). To run it from source:
 
