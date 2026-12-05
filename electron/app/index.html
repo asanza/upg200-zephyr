@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:">
+  <title>pulsegen</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><svg class="logo" viewBox="0 0 26 14" aria-hidden="true"><path d="M1 12h5V2h7v10h5V2h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>pulsegen</div>
+    <div class="conn" id="conn"><span class="dot"></span><span id="conn-text">Not connected</span></div>
+    <button id="connect">Connect…</button>
+    <div class="spacer"></div>
+    <div class="run-state" id="run-state">—</div>
+    <button id="startstop" class="primary wide" disabled>Start</button>
+  </header>
+
+  <main class="layout">
+    <!-- settings, as on the front panel -->
+    <section class="panel device offline" id="device-panel">
+      <h2>Device</h2>
+      <p class="offline-note">Connect to see and change the settings.</p>
+
+      <div class="group">
+        <div class="group-label">Mode</div>
+        <div class="segmented" id="mode">
+          <button data-mode="0">Pulse</button>
+          <button data-mode="1">PWM</button>
+          <button data-mode="2">Sequence</button>
+        </div>
+      </div>
+
+      <div class="group mode-fields" data-mode="0">
+        <label class="field"><span>On time</span><input data-key="on" spellcheck="false"><small>10 µs … 100 s</small></label>
+        <label class="field"><span>Off time</span><input data-key="off" spellcheck="false"><small>10 µs … 100 s</small></label>
+        <label class="field"><span>Count</span><input data-key="count" spellcheck="false"><small>pulses per start, 0 = continuous</small></label>
+        <div class="readout"><span>Period</span><b id="pulse-period">—</b></div>
+      </div>
+
+      <div class="group mode-fields" data-mode="1">
+        <label class="field"><span>Frequency</span><input data-key="freq" spellcheck="false"><small>1 Hz … 500 kHz</small></label>
+        <label class="field"><span>Duty</span><input data-key="duty" spellcheck="false"><small>0 … 100 %</small></label>
+        <div class="readout"><span>Produced</span><b id="pwm-actual">—</b></div>
+      </div>
+
+      <div class="group mode-fields" data-mode="2">
+        <label class="field"><span>Sequence</span><select id="seq-select"></select></label>
+        <label class="field"><span>Repeat</span><input data-key="repeat" spellcheck="false"><small>passes per start, 0 = loop</small></label>
+        <div class="readout"><span id="seq-play-label">Plays as</span><b id="seq-play">—</b></div>
+      </div>
+
+      <div class="group">
+        <div class="group-label">Output</div>
+        <label class="field"><span>Level</span><input data-key="level" spellcheck="false"><small>2.00 … 6.00 V</small></label>
+        <label class="switch"><input type="checkbox" id="arm"><span class="track"></span>Armed <small>start on the trigger input</small></label>
+        <label class="switch"><input type="checkbox" id="inv"><span class="track"></span>Inverted</label>
+      </div>
+    </section>
+
+    <!-- sequences: on the device and from files -->
+    <section class="panel sequences" id="sequences">
+      <aside class="seq-side">
+        <div class="list-head"><h2>On device</h2></div>
+        <ul class="seq-list" id="device-list"><li class="empty">Not connected</li></ul>
+        <div class="list-head">
+          <h2>Files</h2>
+          <button id="open-file" class="small">Open…</button>
+        </div>
+        <ul class="seq-list" id="file-list"><li class="empty">Open or drop a number list or a .pseq image</li></ul>
+        <input type="file" id="file-input" multiple hidden accept=".txt,.csv,.dat,.pseq,.bin">
+      </aside>
+
+      <div class="viewer">
+        <div class="viewer-head">
+          <h2 id="v-name">No sequence selected</h2>
+          <span class="tag" id="v-tag" hidden></span>
+          <div class="spacer"></div>
+          <div class="actions" id="v-actions"></div>
+        </div>
+        <form class="params" id="v-params" hidden autocomplete="off">
+          <label class="field"><span>Name</span><input name="name" maxlength="12" spellcheck="false"></label>
+          <label class="field"><span>Type</span>
+            <select name="type">
+              <option value="1">Pulse list (high, low pairs)</option>
+              <option value="2">Modulation table (duty per sample)</option>
+            </select>
+          </label>
+          <label class="field" data-type="1"><span>Time base</span><input name="tick" spellcheck="false"><small>one tick, a multiple of 125 ns</small></label>
+          <label class="field" data-type="2"><span>Carrier</span><select name="bits"></select></label>
+          <label class="field" data-type="2"><span>Sample rate</span><input name="rate" spellcheck="false"><small>at most the carrier</small></label>
+        </form>
+        <dl class="info" id="v-info"></dl>
+        <div class="plot-wrap">
+          <canvas id="plot"></canvas>
+          <div class="tooltip" id="tooltip" hidden></div>
+          <div class="progress" id="progress" hidden><div class="bar"><div></div></div><span></span></div>
+        </div>
+        <div class="hint">Scroll to zoom · drag to pan · double-click to fit. One pass is shown; zoom into a table to see the PWM carrier.</div>
+      </div>
+    </section>
+  </main>
+
+  <details class="log" id="log-box">
+    <summary>Device log <span class="count" id="log-count"></span></summary>
+    <pre id="log"></pre>
+  </details>
+
+  <div class="toasts" id="toasts"></div>
+
+  <dialog id="port-dialog">
+    <form method="dialog">
+      <h2>Choose the serial port</h2>
+      <p class="muted">The pulsegen shell runs at 115200 baud on the board's USB port.</p>
+      <ul class="port-list" id="port-list"></ul>
+      <div class="dialog-actions">
+        <button value="cancel">Cancel</button>
+        <button value="ok" class="primary" id="port-ok">Connect</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
