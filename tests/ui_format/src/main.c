@@ -96,6 +96,22 @@ ZTEST(ui_format, test_misc)
 	zassert_str_equal(buf, "9999");
 }
 
+ZTEST(ui_format, test_duration)
+{
+	ui_fmt_duration_ns(buf, sizeof(buf), 1500);
+	zassert_str_equal(buf, "1.5 \u00b5s");
+	ui_fmt_duration_ns(buf, sizeof(buf), 640000);
+	zassert_str_equal(buf, "640 \u00b5s");
+	ui_fmt_duration_ns(buf, sizeof(buf), 2360000);
+	zassert_str_equal(buf, "2.36 ms");
+	ui_fmt_duration_ns(buf, sizeof(buf), 20000000);
+	zassert_str_equal(buf, "20 ms");
+	ui_fmt_duration_ns(buf, sizeof(buf), 3400000000ULL);
+	zassert_str_equal(buf, "3.4 s");
+	ui_fmt_duration_ns(buf, sizeof(buf), 1234567890123ULL);
+	zassert_str_equal(buf, "1234.567 s");
+}
+
 static void check_wave(int w, int h, uint32_t high, uint32_t low, uint32_t count, bool inv)
 {
 	struct ui_point pts[UI_WAVE_MAX_POINTS];

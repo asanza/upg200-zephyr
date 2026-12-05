@@ -6,4 +6,10 @@ if BOARD_PULSEGEN
 config REGULATOR
 	default y if DISPLAY
 
+# The NVIC table is sized from enabled devicetree nodes, but the pulse
+# engine drives TIM6 and DMA2 with their nodes disabled. Cover all 68
+# STM32F107 interrupts instead.
+config NUM_IRQS
+	default 68
+
 endif # BOARD_PULSEGEN

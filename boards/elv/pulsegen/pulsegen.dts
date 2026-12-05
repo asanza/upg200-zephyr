@@ -18,6 +18,7 @@
 	compatible = "elv,upg200";
 
 	chosen {
+		zephyr,code-partition = &code_partition;
 		zephyr,display = &oled;
 		zephyr,console = &usart2;
 		zephyr,shell-uart = &usart2;
@@ -109,6 +110,10 @@
 	pulse_output: pulse-output {
 		compatible = "elv,upg200-pulse-output";
 		timer = <&timers3>;
+		/* modulation tables: TIM6 update requests DMA2 channel 3 */
+		sample-timer = <&timers6>;
+		sample-dma = <&dma2>;
+		sample-dma-channel = <3>;
 		trigger-gpios = <&gpiob 0 GPIO_ACTIVE_LOW>;
 		pinctrl-0 = <&tim3_ch3_remap3_pwm_out_pc8>;
 		pinctrl-names = "default";
@@ -234,4 +239,24 @@
 
 &tim3_ch3_remap3_pwm_out_pc8 {
 	drive-open-drain;
+};
+
+&flash0 {
+	partitions {
+		compatible = "fixed-partitions";
+		#address-cells = <1>;
+		#size-cells = <1>;
+
+		code_partition: partition@0 {
+			label = "code";
+			reg = <0x00000000 DT_SIZE_K(224)>;
+			read-only;
+		};
+
+		/* the stored custom sequence, 16 erase pages of 2 KB */
+		sequence_partition: partition@38000 {
+			label = "sequence";
+			reg = <0x00038000 DT_SIZE_K(32)>;
+		};
+	};
 };

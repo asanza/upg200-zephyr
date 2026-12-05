@@ -112,6 +112,18 @@ void ui_fmt_count(char *out, size_t len, uint32_t count)
 	}
 }
 
+void ui_fmt_duration_ns(char *out, size_t len, uint64_t ns)
+{
+	/* three decimals at most: ns below 1 us, then us, then ms */
+	if (ns < 1000000) {
+		fmt_fixed(out, len, ns, 3, "\u00b5s");
+	} else if (ns < 1000000000) {
+		fmt_fixed(out, len, ns / 1000, 3, "ms");
+	} else {
+		fmt_fixed(out, len, ns / 1000000, 3, "s");
+	}
+}
+
 static size_t add_point(struct ui_point *pts, size_t n, size_t max, int32_t x, int32_t y)
 {
 	if (n < max) {

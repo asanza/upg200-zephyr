@@ -19,17 +19,20 @@
  * Layout (128 x 128):
  *
  *   0  header: mode, run state (red when running), ARM / INV chips
- *  20  big field A   ON   | FREQ
- *  52  big field B   OFF  | DUTY
- *  86  small row     count | actual frequency, and level
- * 104  waveform preview
+ *  20  big field A   ON   | FREQ   | sequence name
+ *  52  big field B   OFF  | DUTY   | duration or frequency
+ *  86  small row     count | actual frequency | repeats, and level
+ * 104  waveform preview (not in SEQ yet)
  */
 
 #include "ui.h"
 
 #include "panel.h"
 #include "pulsehw.h"
+#include "seq_catalog.h"
 #include "ui_format.h"
+
+#include <errno.h>
 
 #include <lvgl.h>
 #include <string.h>
@@ -72,6 +75,7 @@ struct field {
 	lv_obj_t *box;
 	lv_obj_t *name;
 	lv_obj_t *value;
+	const char *name_text;
 	char text[TEXT_MAX];
 	int cursor; /* index of the edited digit, -1 for none */
 	bool edited;
@@ -156,7 +160,10 @@ static void small_field_create(struct field *f, lv_obj_t *scr, int x, int w)
 
 static void field_set_name(struct field *f, const char *name)
 {
-	lv_label_set_text_static(f->name, name);
+	if (f->name_text != name) {
+		f->name_text = name;
+		lv_label_set_text_static(f->name, name);
+	}
 }
 
 static void field_set(struct field *f, const char *text, int cursor, bool edited)
@@ -228,10 +235,13 @@ static void show_header(const struct system_state *state)
 		return;
 	}
 
-	lv_label_set_text_static(ui.title, mode == PULSE ? (running ? LV_SYMBOL_PLAY " PULSE"
-								    : LV_SYMBOL_STOP " PULSE")
-							 : (running ? LV_SYMBOL_PLAY " PWM"
-								    : LV_SYMBOL_STOP " PWM"));
+	static const char *const titles[MODE_COUNT][2] = {
+		[PULSE] = {LV_SYMBOL_STOP " PULSE", LV_SYMBOL_PLAY " PULSE"},
+		[PWM] = {LV_SYMBOL_STOP " PWM", LV_SYMBOL_PLAY " PWM"},
+		[SEQ] = {LV_SYMBOL_STOP " SEQ", LV_SYMBOL_PLAY " SEQ"},
+	};
+
+	lv_label_set_text_static(ui.title, titles[mode][running ? 1 : 0]);
 	lv_obj_set_style_bg_color(ui.header, running ? COL_HDR_RUN : COL_HDR_IDLE, 0);
 	lv_obj_set_style_line_color(ui.wave, running ? COL_WAVE_RUN : COL_WAVE_IDLE, 0);
 
@@ -249,15 +259,56 @@ static void show_header(const struct system_state *state)
 	}
 
 	if (mode != ui.mode) {
-		field_set_name(&ui.big[0], mode == PULSE ? "ON" : "FREQUENCY");
-		field_set_name(&ui.big[1], mode == PULSE ? "OFF" : "DUTY");
-		field_set_name(&ui.small_left, mode == PULSE ? "N" : "");
+		static const char *const names[MODE_COUNT][3] = {
+			[PULSE] = {"ON", "OFF", "N"},
+			[PWM] = {"FREQUENCY", "DUTY", ""},
+			[SEQ] = {"SEQUENCE", "", "N"},
+		};
+
+		field_set_name(&ui.big[0], names[mode][0]);
+		field_set_name(&ui.big[1], names[mode][1]);
+		field_set_name(&ui.small_left, names[mode][2]);
+
+		/* the big font only holds digits and units: names use the small one */
+		lv_obj_set_style_text_font(ui.big[0].value, mode == SEQ ? FONT_SMALL : FONT_BIG, 0);
+		if (mode == SEQ) {
+			lv_obj_add_flag(ui.wave, LV_OBJ_FLAG_HIDDEN);
+		} else {
+			lv_obj_remove_flag(ui.wave, LV_OBJ_FLAG_HIDDEN);
+		}
 	}
 
 	ui.mode = mode;
 	ui.running = running;
 	ui.armed = armed;
 	ui.inverted = inverted;
+}
+
+static void show_seq(const struct system_state *state)
+{
+	const struct seq *seq = seq_catalog_get(state->get_sequence());
+	uint32_t pos;
+	char text[TEXT_MAX];
+	int err;
+	const struct seq_play *play = pulsehw_seq_play(&err);
+
+	field_set(&ui.big[0], seq != NULL ? seq->name : "", -1,
+		  state->get_adjust_setting(&pos) == SEQUENCE);
+
+	if (err == 0 && play->type == SEQ_TYPE_TABLE) {
+		field_set_name(&ui.big[1], "FREQUENCY");
+		ui_fmt_freq_mhz(text, sizeof(text), play->out_mhz);
+	} else if (err == 0) {
+		field_set_name(&ui.big[1], "DURATION");
+		ui_fmt_duration_ns(text, sizeof(text), play->pass_ns);
+	} else {
+		field_set_name(&ui.big[1], err == -ERANGE ? "TOO FAST TO PLAY" : "INVALID");
+		strcpy(text, "--");
+	}
+	field_set(&ui.big[1], text, -1, false);
+
+	show_setting(state, &ui.small_left, REPEAT, state->get_repeat(), ui_fmt_count,
+		     UI_PAT_COUNT);
 }
 
 static void show_wave(uint32_t high, uint32_t low, uint32_t count, bool inverted)
@@ -344,6 +395,8 @@ void ui_update(const struct system_state *state)
 			     UI_PAT_COUNT);
 		show_wave(state->get_pulse_time(), state->get_pause_time(), state->get_count(),
 			  state->get_inverted());
+	} else if (state->get_mode() == SEQ) {
+		show_seq(state);
 	} else {
 		show_setting(state, &ui.big[0], FREQUENCY, state->get_frequency(), ui_fmt_freq,
 			     UI_PAT_FREQ);

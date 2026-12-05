@@ -26,12 +26,22 @@ int pulse_engine_init(pulse_engine_state_cb_t cb);
 /* Timer input clock, needed to compute a pulse_timing. */
 uint32_t pulse_engine_timer_hz(void);
 
+/* Input clock of the modulation table sample timer. */
+uint32_t pulse_engine_sample_timer_hz(void);
+
 /*
  * Set the waveform. While running, a continuous single period waveform
  * (PWM) is switched over glitch free at the next period boundary; anything
  * else takes effect on the next start.
  */
 void pulse_engine_set_timing(const struct pulse_timing *t);
+
+/*
+ * Play a modulation table on the next start, instead of the waveform set
+ * with pulse_engine_set_timing(). The samples must stay valid while
+ * playing. Whichever of the two was set last is played.
+ */
+void pulse_engine_set_table(const struct pulse_table *tab);
 
 /* Swap the output levels: idle high, pulses low. */
 void pulse_engine_set_inverted(bool inverted);

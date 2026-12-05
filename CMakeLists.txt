@@ -27,6 +27,8 @@ target_sources(app PRIVATE
   src/pulsehw.c
   src/pulse_calc.c
   src/pulse_engine.c
+  src/seq.c
+  src/seq_catalog.c
   src/statemgr.c
   src/ui.c
   src/ui_format.c
