@@ -1,0 +1,16 @@
+{
+  "name": "pulsegen-companion",
+  "version": "0.1.0",
+  "description": "Companion app for the pulsegen firmware: device control and sequences",
+  "license": "Apache-2.0",
+  "author": "Diego Asanza",
+  "type": "module",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron . --no-sandbox",
+    "test": "node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1"
+  }
+}
