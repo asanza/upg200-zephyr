@@ -1,0 +1,31 @@
+# Copyright (c) 2026 Diego Asanza
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  UPG 200 pulse output: a timer channel driving the output stage, plus the
+  external trigger input that starts it.
+
+  The application drives the timer directly (channel 3, PWM mode with
+  preloaded period and compare), so the timer node itself must stay
+  disabled to keep Zephyr drivers off it.
+
+compatible: "elv,upg200-pulse-output"
+
+include: [base.yaml, pinctrl-device.yaml]
+
+properties:
+  timer:
+    type: phandle
+    required: true
+    description: st,stm32-timers node of the timer driving the output.
+
+  trigger-gpios:
+    type: phandle-array
+    required: true
+    description: External trigger input. Output starts on the active edge.
+
+  pinctrl-0:
+    required: true
+
+  pinctrl-names:
+    required: true

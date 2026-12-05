@@ -39,20 +39,31 @@ extern "C"
         EVT_KEY_DUTY,
         EVT_KEY_LEVEL,
         EVT_KEY_COUNT,
+        EVT_KEY_ARM,
+        EVT_KEY_INVERT,
         EVT_ENC_DOWN,
         EVT_ENC_UP,
         EVT_ENC_PUSH,
+        EVT_OUTPUT_ACTIVE,
         EVT_OUTPUT_INACTIVE,
+    };
+
+    /* What the caller has to do with the output after an event. */
+    enum state_action
+    {
+        ACTION_NONE,
+        ACTION_STOP,
+        ACTION_START_STOP,
     };
 
     struct system_parameters
     {
-        uint32_t pulse_time;
-        uint32_t pause_time;
-        uint32_t frequency;
-        uint32_t duty;
-        uint32_t level;
-        uint32_t count;
+        uint32_t pulse_time; /* 10 us units */
+        uint32_t pause_time; /* 10 us units */
+        uint32_t frequency;  /* Hz */
+        uint32_t duty;       /* percent */
+        uint32_t level;      /* 10 mV units */
+        uint32_t count;      /* 0 = continuous */
     };
 
 #ifdef __cplusplus

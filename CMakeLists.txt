@@ -23,6 +23,8 @@ target_sources(app PRIVATE
   src/main.c
   src/board.c
   src/pulsehw.c
+  src/pulse_calc.c
+  src/pulse_engine.c
   src/statemgr.c
   src/ui.c
   src/drivers/display/ssd1351/src/hw_deps.c

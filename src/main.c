@@ -48,10 +48,41 @@ static enum system_event to_system_event(enum board_evt evt)
 		return EVT_KEY_COUNT;
 	case KEY_TA6:
 		return EVT_ENC_PUSH;
+	case KEY_TA2_LONG:
+		return EVT_KEY_INVERT;
+	case KEY_TA6_LONG:
+		return EVT_KEY_ARM;
+	case OUTPUT_ACTIVE:
+		return EVT_OUTPUT_ACTIVE;
 	case OUTPUT_INACTIVE:
 		return EVT_OUTPUT_INACTIVE;
 	default:
 		return EVT_NONE;
+	}
+}
+
+/* from the pulse engine, possibly in ISR context */
+static void output_state_changed(bool running)
+{
+	board_post_event(running ? OUTPUT_ACTIVE : OUTPUT_INACTIVE);
+}
+
+static void handle_event(const struct system_state *state, enum system_event evt)
+{
+	enum state_action action = state->update(evt, NULL);
+
+	if (action == ACTION_STOP) {
+		pulsehw_stop();
+	}
+
+	pulsehw_apply(state);
+
+	if (action == ACTION_START_STOP) {
+		if (pulsehw_running()) {
+			pulsehw_stop();
+		} else {
+			pulsehw_start();
+		}
 	}
 }
 
@@ -66,20 +97,22 @@ int main(void)
 		return ret;
 	}
 
+	/* output stage first, so the output is driven low early */
+	state = state_init();
+	ret = pulsehw_init(output_state_changed);
+	if (ret < 0) {
+		LOG_ERR("output init failed (%d)", ret);
+		board_write_led(LED_RED, 1);
+	} else {
+		pulsehw_apply(state);
+	}
+
 	/* initialize display */
 	SSD1351_init();
 	SSD1351_on();
 	UG_Init(&gui, SSD1351_pset, 128, 128);
 	UG_DriverRegister(DRIVER_FILL_FRAME, _HW_FillFrame);
 	ui_init(&gui);
-
-	state = state_init();
-
-	ret = pulsehw_init(state);
-	if (ret < 0) {
-		LOG_ERR("output init failed (%d)", ret);
-		board_write_led(LED_RED, 1);
-	}
 
 	LOG_INF("pulsegen ready");
 
@@ -92,8 +125,7 @@ int main(void)
 			enum system_event sys_evt = to_system_event(evt);
 
 			if (sys_evt != EVT_NONE) {
-				state->update(sys_evt, NULL);
-				pulsehw_update(state);
+				handle_event(state, sys_evt);
 			}
 		}
 	}

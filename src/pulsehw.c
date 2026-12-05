@@ -6,9 +6,11 @@
 
 #include "pulsehw.h"
 
+#include "pulse_calc.h"
+#include "pulse_engine.h"
+
 #include <zephyr/device.h>
 #include <zephyr/drivers/dac.h>
-#include <zephyr/drivers/gpio.h>
 #include <zephyr/logging/log.h>
 
 LOG_MODULE_REGISTER(pulsehw, LOG_LEVEL_INF);
@@ -19,7 +21,7 @@ static const struct device *const dac = DEVICE_DT_GET(DT_IO_CHANNELS_CTLR(ZEPHYR
 #define DAC_CHANNEL DT_PHA(ZEPHYR_USER, io_channels, output)
 #define DAC_RESOLUTION 12
 
-static const struct gpio_dt_spec signal = GPIO_DT_SPEC_GET(ZEPHYR_USER, signal_gpios);
+static uint64_t pwm_actual_mhz;
 
 /*
  * +Uvar = 2 x Vdac (IC5A), Vdac = code / 4096 x 3.3 V.
@@ -35,7 +37,7 @@ static int set_level_mv(uint32_t mv)
 	return dac_write_value(dac, DAC_CHANNEL, code);
 }
 
-int pulsehw_init(const struct system_state *state)
+int pulsehw_init(void (*state_cb)(bool running))
 {
 	const struct dac_channel_cfg cfg = {
 		.channel_id = DAC_CHANNEL,
@@ -44,7 +46,14 @@ int pulsehw_init(const struct system_state *state)
 	};
 	int ret;
 
-	if (!device_is_ready(dac) || !gpio_is_ready_dt(&signal)) {
+	/* first, so the output is driven low as early as possible */
+	ret = pulse_engine_init(state_cb);
+	if (ret < 0) {
+		LOG_ERR("pulse engine init failed (%d)", ret);
+		return ret;
+	}
+
+	if (!device_is_ready(dac)) {
 		return -ENODEV;
 	}
 
@@ -54,21 +63,51 @@ int pulsehw_init(const struct system_state *state)
 		return ret;
 	}
 
-	ret = gpio_pin_configure_dt(&signal, GPIO_OUTPUT_INACTIVE);
-	if (ret < 0) {
-		return ret;
-	}
-
-	return set_level_mv(state->get_level());
+	return 0;
 }
 
-void pulsehw_update(const struct system_state *state)
+void pulsehw_apply(const struct system_state *state)
 {
+	uint32_t timer_hz = pulse_engine_timer_hz();
+	struct pulse_timing t;
+	int ret;
+
 	set_level_mv(state->get_level());
 
-	/*
-	 * TODO: pulse/PWM generation. For now the output just follows the
-	 * active state.
-	 */
-	gpio_pin_set_dt(&signal, state->get_active());
+	if (state->get_mode() == PWM) {
+		ret = pulse_calc_pwm(timer_hz, state->get_frequency(), state->get_duty(), &t,
+				     &pwm_actual_mhz);
+	} else {
+		ret = pulse_calc_pulse(timer_hz, state->get_pulse_time(), state->get_pause_time(),
+				       state->get_count(), &t);
+	}
+
+	if (ret < 0) {
+		LOG_ERR("invalid output settings (%d)", ret);
+		return;
+	}
+
+	pulse_engine_set_timing(&t);
+	pulse_engine_set_inverted(state->get_inverted());
+	pulse_engine_set_armed(state->get_armed());
+}
+
+int pulsehw_start(void)
+{
+	return pulse_engine_start();
+}
+
+void pulsehw_stop(void)
+{
+	pulse_engine_stop();
+}
+
+bool pulsehw_running(void)
+{
+	return pulse_engine_running();
+}
+
+uint64_t pulsehw_pwm_actual_mhz(void)
+{
+	return pwm_actual_mhz;
 }
