@@ -10,5 +10,6 @@ target_sources(app PRIVATE
   src/main.c
   ${APP_SRC}/seq.c
   ${APP_SRC}/seq_catalog.c
+  ${APP_SRC}/seq_image.c
   ${APP_SRC}/pulse_calc.c
 )

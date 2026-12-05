@@ -1,6 +1,6 @@
 /*
- * Sequences built into the firmware, for testing the engine and as
- * examples. The stored sequence will be listed before them.
+ * The sequences SEQ mode can play: the one stored in flash, if any, then
+ * the ones built into the firmware (engine tests and examples).
  *
  * Copyright (c) 2026 Diego Asanza
  * SPDX-License-Identifier: Apache-2.0
@@ -8,7 +8,11 @@
 
 #include "seq_catalog.h"
 
+#include <zephyr/kernel.h>
 #include <zephyr/sys/util.h>
+
+static K_MUTEX_DEFINE(catalog_lock);
+static const struct seq *stored;
 
 /* 50 Hz sine: 256 samples of 10 bit duty (70.3 kHz carrier) at 12.8 kHz,
  * 512 + 511 * sin(2 pi i / 256)
@@ -76,12 +80,35 @@ static const struct seq builtin[] = {
 	},
 };
 
+void seq_catalog_lock(void)
+{
+	k_mutex_lock(&catalog_lock, K_FOREVER);
+}
+
+void seq_catalog_unlock(void)
+{
+	k_mutex_unlock(&catalog_lock);
+}
+
+void seq_catalog_set_stored(const struct seq *s)
+{
+	seq_catalog_lock();
+	stored = s;
+	seq_catalog_unlock();
+}
+
 uint32_t seq_catalog_count(void)
 {
-	return ARRAY_SIZE(builtin);
+	return ARRAY_SIZE(builtin) + (stored != NULL ? 1 : 0);
 }
 
 const struct seq *seq_catalog_get(uint32_t index)
 {
+	if (stored != NULL) {
+		if (index == 0) {
+			return stored;
+		}
+		index--;
+	}
 	return index < ARRAY_SIZE(builtin) ? &builtin[index] : NULL;
 }

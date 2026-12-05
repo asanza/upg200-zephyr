@@ -75,21 +75,24 @@ int pulsehw_init(void (*state_cb)(bool running))
 static void apply_seq(const struct system_state *state)
 {
 	static const struct pulse_timing nothing;
-	const struct seq *s = seq_catalog_get(state->get_sequence());
+	const struct seq *s;
 
+	/* the stored sequence must not go away between here and the engine */
+	seq_catalog_lock();
+
+	s = seq_catalog_get(state->get_sequence());
 	seq_err = seq_prepare(s, pulse_engine_timer_hz(), pulse_engine_sample_timer_hz(),
 			      state->get_repeat(), &seq_play);
 	if (seq_err < 0) {
 		LOG_WRN("sequence %u can't be played (%d)", state->get_sequence(), seq_err);
 		pulse_engine_set_timing(&nothing);
-		return;
-	}
-
-	if (seq_play.type == SEQ_TYPE_TABLE) {
+	} else if (seq_play.type == SEQ_TYPE_TABLE) {
 		pulse_engine_set_table(&seq_play.table);
 	} else {
 		pulse_engine_set_timing(&seq_play.timing);
 	}
+
+	seq_catalog_unlock();
 }
 
 void pulsehw_apply(const struct system_state *state)

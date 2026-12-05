@@ -6,6 +6,7 @@
 
 #include "board.h"
 #include "pulsehw.h"
+#include "seq_store.h"
 #include "statemgr.h"
 #include "sysdefs.h"
 #include "ui.h"
@@ -45,6 +46,8 @@ static enum system_event to_system_event(enum board_evt evt)
 		return EVT_OUTPUT_ACTIVE;
 	case OUTPUT_INACTIVE:
 		return EVT_OUTPUT_INACTIVE;
+	case SEQ_CATALOG_CHANGED:
+		return EVT_SEQ_CHANGED;
 	default:
 		return EVT_NONE;
 	}
@@ -94,6 +97,12 @@ int main(void)
 		board_write_led(LED_RED, 1);
 	} else {
 		pulsehw_apply(state);
+	}
+
+	/* publishes a valid stored sequence (SEQ_CATALOG_CHANGED) */
+	ret = seq_store_init();
+	if (ret < 0) {
+		LOG_ERR("sequence storage unavailable (%d)", ret);
 	}
 
 	ret = ui_init();
