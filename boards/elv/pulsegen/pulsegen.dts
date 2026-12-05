@@ -1,0 +1,184 @@
+/*
+ * ELV UPG 200 universal pulse generator (ELVjournal 1/2014, #1271)
+ *
+ * Copyright (c) 2018 Diego Asanza
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Pin assignments taken from the schematic in doc/131257_upg200_teil1.pdf
+ * (Bild 2: base board, Bild 3: OLED display board).
+ */
+
+/dts-v1/;
+#include <st/f1/stm32f107Xc.dtsi>
+#include <st/f1/stm32f107r(b-c)tx-pinctrl.dtsi>
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+
+/ {
+	model = "ELV UPG 200 pulse generator";
+	compatible = "elv,upg200";
+
+	chosen {
+		zephyr,console = &usart2;
+		zephyr,shell-uart = &usart2;
+		zephyr,sram = &sram0;
+		zephyr,flash = &flash0;
+	};
+
+	leds {
+		compatible = "gpio-leds";
+
+		red_led: led_red {
+			gpios = <&gpioa 5 GPIO_ACTIVE_HIGH>;	/* D5 */
+			label = "Red LED";
+		};
+
+		green_led: led_green {
+			gpios = <&gpioa 6 GPIO_ACTIVE_HIGH>;	/* D4 */
+			label = "Green LED";
+		};
+	};
+
+	/*
+	 * Front panel keys. There are no external pull-ups, only 100n
+	 * debounce caps to GND, so the internal pull-ups are required.
+	 */
+	gpio_keys {
+		compatible = "gpio-keys";
+		debounce-interval-ms = <20>;
+
+		key_ta1: ta1 {
+			gpios = <&gpiob 8 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+			zephyr,code = <INPUT_KEY_1>;
+			label = "TA1";
+		};
+
+		key_ta2: ta2 {
+			gpios = <&gpiob 9 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+			zephyr,code = <INPUT_KEY_2>;
+			label = "TA2";
+		};
+
+		key_ta3: ta3 {
+			gpios = <&gpiob 10 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+			zephyr,code = <INPUT_KEY_3>;
+			label = "TA3";
+		};
+
+		key_ta4: ta4 {
+			gpios = <&gpiob 11 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+			zephyr,code = <INPUT_KEY_4>;
+			label = "TA4";
+		};
+
+		key_ta5: ta5 {
+			gpios = <&gpiob 12 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+			zephyr,code = <INPUT_KEY_5>;
+			label = "TA5";
+		};
+
+		/* encoder push button, also the "Power ON" line (via D3) */
+		key_ta6: ta6 {
+			gpios = <&gpiob 13 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+			zephyr,code = <INPUT_KEY_ENTER>;
+			label = "TA6";
+		};
+	};
+
+	/* DR1 incremental encoder: A on PB15, B on PB14, common to GND */
+	encoder: encoder {
+		compatible = "gpio-qdec";
+		gpios = <&gpiob 15 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>,
+			<&gpiob 14 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;
+		steps-per-period = <4>;
+		zephyr,axis = <INPUT_REL_WHEEL>;
+		sample-time-us = <1000>;
+		idle-timeout-ms = <200>;
+	};
+
+	/*
+	 * Board signals without a matching upstream binding. Used by the
+	 * application through DT_PATH(zephyr_user).
+	 */
+	zephyr,user {
+		/* T7 self-holding power switch, must be driven high at boot */
+		hold-gpios = <&gpiob 1 GPIO_ACTIVE_HIGH>;
+
+		/*
+		 * Pulse output. Pulled up to +Uvar (2..5 V) by R4, so the pin
+		 * must be open drain (PC8 is 5 V tolerant). Buffered by IC3 to
+		 * "Digital Out" (non inverting) and T1 to "OC Out".
+		 * Alternate function: TIM3_CH3 (full remap).
+		 */
+		signal-gpios = <&gpioc 8 (GPIO_ACTIVE_HIGH | GPIO_OPEN_DRAIN)>;
+
+		/* BU2 "Trigger In", via R12/C7 and R1 pull-up. TIM3_CH3 remap2. */
+		trigger-gpios = <&gpiob 0 GPIO_ACTIVE_LOW>;
+
+		/* DAC out sets +Uvar = 2 x Vdac (IC5A) */
+		io-channels = <&dac1 1>;
+
+		/*
+		 * SSD1351 OLED, 8080 8-bit parallel bus. The driver writes to
+		 * the port registers directly, so all of these must be on the
+		 * same port and D0..D7 must be on pins 0..7 (checked at build
+		 * time).
+		 */
+		display-data-gpios = <&gpioc 0 GPIO_ACTIVE_HIGH>,
+				     <&gpioc 1 GPIO_ACTIVE_HIGH>,
+				     <&gpioc 2 GPIO_ACTIVE_HIGH>,
+				     <&gpioc 3 GPIO_ACTIVE_HIGH>,
+				     <&gpioc 4 GPIO_ACTIVE_HIGH>,
+				     <&gpioc 5 GPIO_ACTIVE_HIGH>,
+				     <&gpioc 6 GPIO_ACTIVE_HIGH>,
+				     <&gpioc 7 GPIO_ACTIVE_HIGH>;
+		display-wr-gpios = <&gpioc 9 GPIO_ACTIVE_HIGH>;		/* R/W */
+		display-rd-gpios = <&gpioc 10 GPIO_ACTIVE_HIGH>;	/* E/RD */
+		display-reset-gpios = <&gpioc 11 GPIO_ACTIVE_LOW>;	/* RES */
+		display-dc-gpios = <&gpioc 12 GPIO_ACTIVE_HIGH>;	/* D/C */
+		display-cs-gpios = <&gpioc 13 GPIO_ACTIVE_HIGH>;	/* CS */
+		/* the display logic supply is fed from a port pin */
+		display-vddio-gpios = <&gpioc 14 GPIO_ACTIVE_HIGH>;
+	};
+
+	aliases {
+		led0 = &green_led;
+		led1 = &red_led;
+		sw0 = &key_ta6;
+		qdec0 = &encoder;
+	};
+};
+
+/* 24 MHz crystal Q1, PLL to 72 MHz */
+&clk_hse {
+	clock-frequency = <DT_FREQ_M(24)>;
+	status = "okay";
+};
+
+&pll {
+	prediv = <2>;
+	mul = <6>;
+	clocks = <&clk_hse>;
+	status = "okay";
+};
+
+&rcc {
+	clocks = <&pll>;
+	clock-frequency = <DT_FREQ_M(72)>;
+	ahb-prescaler = <1>;
+	apb1-prescaler = <2>;	/* APB1 max 36 MHz */
+	apb2-prescaler = <1>;
+};
+
+/* CP2102 USB-UART bridge (BU1) */
+&usart2 {
+	pinctrl-0 = <&usart2_tx_pa2 &usart2_rx_pa3>;
+	pinctrl-names = "default";
+	current-speed = <115200>;
+	status = "okay";
+};
+
+&dac1 {
+	pinctrl-0 = <&dac_out1_pa4>;
+	pinctrl-names = "default";
+	status = "okay";
+};
