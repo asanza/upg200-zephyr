@@ -8,9 +8,58 @@
   "main": "main.cjs",
   "scripts": {
     "start": "electron . --no-sandbox",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "dist": "electron-builder --publish never"
   },
   "devDependencies": {
-    "electron": "^45.6.1"
-  }
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "productName": "UPG 200 Companion",
+  "homepage": "https://github.com/asanza/upg200-zephyr",
+  "build": {
+    "appId": "io.github.asanza.upg200",
+    "artifactName": "upg200-companion-${version}-${os}-${arch}.${ext}",
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "app/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Development",
+      "maintainer": "Diego Asanza",
+      "syncDesktopName": true
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "category": "public.app-category.developer-tools",
+      "hardenedRuntime": true
+    }
+  },
+  "desktopName": "upg200-companion.desktop"
 }

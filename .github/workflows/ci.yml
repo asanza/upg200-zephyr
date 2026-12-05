@@ -1,0 +1,168 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  firmware:
+    name: Firmware (build and test)
+    runs-on: ubuntu-24.04
+    env:
+      ZEPHYR_SDK_INSTALL_DIR: ${{ github.workspace }}/zephyr-sdk
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: upg200-zephyr
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install host tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build device-tree-compiler
+
+      - name: Cache west modules
+        uses: actions/cache@v4
+        with:
+          path: |
+            .west
+            zephyr
+            modules
+          key: west-${{ hashFiles('upg200-zephyr/west.yml') }}
+
+      - name: West workspace
+        run: |
+          pip install west
+          [ -d .west ] || west init -l upg200-zephyr
+          west update --narrow -o=--depth=1
+          pip install \
+            -r zephyr/scripts/requirements-base.txt \
+            -r zephyr/scripts/requirements-build-test.txt \
+            -r zephyr/scripts/requirements-run-test.txt
+
+      - name: Cache Zephyr SDK
+        id: sdk-cache
+        uses: actions/cache@v4
+        with:
+          path: zephyr-sdk
+          key: sdk-arm-${{ hashFiles('zephyr/SDK_VERSION') }}
+
+      - name: Install Zephyr SDK (ARM toolchain)
+        if: steps.sdk-cache.outputs.cache-hit != 'true'
+        run: |
+          west sdk install -d "$ZEPHYR_SDK_INSTALL_DIR" -t arm-zephyr-eabi \
+            --personal-access-token "${{ github.token }}"
+
+      - name: Unit tests (native_sim)
+        run: |
+          west twister -T upg200-zephyr/tests -p native_sim/native/64 \
+            -O twister-out --inline-logs
+
+      - name: Build firmware
+        run: |
+          west build -b pulsegen -d build upg200-zephyr
+          mkdir -p out
+          name="upg200-firmware-$(git -C upg200-zephyr describe --tags --always --dirty)"
+          cp build/zephyr/zephyr.hex "out/$name.hex"
+          cp build/zephyr/zephyr.bin "out/$name.bin"
+          cp build/zephyr/zephyr.elf "out/$name.elf"
+          west build -d build -t rom_report > out/rom_report.txt 2>&1 || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: out/
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: twister-report
+          path: |
+            twister-out/twister.json
+            twister-out/twister_report.xml
+
+  app:
+    name: App (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: electron
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: electron/package-lock.json
+
+      - run: npm ci
+      - run: npm test
+
+      - name: Take the version from the tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: npm version "${GITHUB_REF_NAME#v}" --no-git-tag-version --allow-same-version
+
+      - name: Package
+        run: npm run dist
+        env:
+          # Code signing. Each step is skipped while its secrets are unset,
+          # and the app is then built unsigned. See README.md, "Signing".
+          CSC_IDENTITY_AUTO_DISCOVERY: ${{ secrets.MAC_CERT_P12 != '' }}
+          CSC_LINK: ${{ secrets.MAC_CERT_P12 }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          WIN_CSC_LINK: ${{ secrets.WIN_CERT_PFX }}
+          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CERT_PASSWORD }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-${{ runner.os }}
+          path: |
+            electron/dist/*.AppImage
+            electron/dist/*.deb
+            electron/dist/*.exe
+            electron/dist/*.dmg
+          if-no-files-found: error
+
+  release:
+    name: Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [firmware, app]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          pattern: '{firmware,app-*}'
+          merge-multiple: true
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --title "$GITHUB_REF_NAME" --generate-notes artifacts/*
