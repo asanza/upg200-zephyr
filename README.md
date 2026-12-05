@@ -187,25 +187,23 @@ git tag v1.0.0
 git push origin v1.0.0
 ```
 
-### Signing
+### Unsigned apps
 
-Without signing secrets, CI builds the apps unsigned. That works, but
-Windows SmartScreen warns about an "unknown publisher", and macOS
-Gatekeeper blocks the app until it's allowed under *System Settings ›
-Privacy & Security*. To sign, add these repository secrets (*Settings ›
-Secrets and variables › Actions*):
+The installers are not code signed, so Windows and macOS warn the first
+time you open them:
 
-| Secret | Used for |
-|---|---|
-| `WIN_CERT_PFX` | Windows code signing certificate, `.pfx`, base64 encoded |
-| `WIN_CERT_PASSWORD` | its password |
-| `MAC_CERT_P12` | Apple "Developer ID Application" certificate, `.p12`, base64 encoded |
-| `MAC_CERT_PASSWORD` | its password |
-| `APPLE_ID` | Apple ID of the developer account, for notarization |
-| `APPLE_APP_SPECIFIC_PASSWORD` | an app-specific password for that Apple ID |
-| `APPLE_TEAM_ID` | the developer team ID |
+- **Windows:** SmartScreen says "Windows protected your PC". Click
+  *More info*, then *Run anyway*.
+- **macOS:** Gatekeeper refuses to open the app, or says it is damaged.
+  Remove the quarantine flag that the download added, once:
 
-Encode a certificate with `base64 -w0 cert.p12`.
+  ```console
+  xattr -cr "/Applications/UPG 200 Companion.app"
+  ```
+
+  Or, after the first attempt to open it, click *Open Anyway* in
+  *System Settings › Privacy & Security*.
+- **Linux:** no warning.
 
 ## License
 
