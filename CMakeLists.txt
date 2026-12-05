@@ -13,10 +13,12 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(pulsegen)
 
-target_include_directories(app PRIVATE
-  src
-  src/drivers/display/ssd1351/include
-  src/lib/graphics/ugui/include
+target_include_directories(app PRIVATE src)
+
+# Trimmed UI fonts (scripts/gen_fonts.sh) replace the LVGL built-in ones;
+# make the small one LVGL's default too, so no built-in font gets linked.
+target_compile_options(LVGL INTERFACE
+  -include ${CMAKE_CURRENT_SOURCE_DIR}/src/fonts/ui_fonts_conf.h
 )
 
 target_sources(app PRIVATE
@@ -27,7 +29,9 @@ target_sources(app PRIVATE
   src/pulse_engine.c
   src/statemgr.c
   src/ui.c
-  src/drivers/display/ssd1351/src/hw_deps.c
-  src/drivers/display/ssd1351/src/ssd1351.c
-  src/lib/graphics/ugui/src/ugui.c
+  src/ui_format.c
+  src/panel.c
+  src/oled_bus.c
+  src/fonts/ui_font_12.c
+  src/fonts/ui_font_20.c
 )

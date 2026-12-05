@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  8080-type 8-bit parallel bus to the UPG 200 OLED controller, bit-banged
+  on one GPIO port. The data lines must be pins 0..7 of that port and all
+  control lines on the same port, so a whole bus cycle is one BSRR store.
+
+compatible: "elv,upg200-oled-bus"
+
+include: mipi-dbi-controller.yaml
+
+properties:
+  data-gpios:
+    type: phandle-array
+    required: true
+    description: D0..D7, in order, on pins 0..7 of the port.
+  wr-gpios:
+    type: phandle-array
+    required: true
+    description: Write strobe, active low, latches on the rising edge.
+  rd-gpios:
+    type: phandle-array
+    required: true
+    description: Read strobe, active low, held inactive.
+  dc-gpios:
+    type: phandle-array
+    required: true
+    description: Data/command select, active (high) for data.
+  cs-gpios:
+    type: phandle-array
+    required: true
+    description: Chip select, active low.
+  reset-gpios:
+    type: phandle-array
+    required: true
+    description: Controller reset, active low.

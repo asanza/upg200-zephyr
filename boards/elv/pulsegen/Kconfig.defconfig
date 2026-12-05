@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: Apache-2.0
+
+if BOARD_PULSEGEN
+
+# The display logic supply is a fixed regulator (PC14)
+config REGULATOR
+	default y if DISPLAY
+
+endif # BOARD_PULSEGEN

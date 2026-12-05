@@ -1,5 +1,6 @@
 /*
- * pulsegen
+ * pulsegen user interface (LVGL, view only: input is handled by statemgr)
+ *
  * Copyright (C) 2018  Diego Asanza <f.asanza@gmail.com>
  *
  * This program is free software: you can redistribute it and/or modify
@@ -14,180 +15,352 @@
  *
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ *
+ * Layout (128 x 128):
+ *
+ *   0  header: mode, run state (red when running), ARM / INV chips
+ *  20  big field A   ON   | FREQ
+ *  52  big field B   OFF  | DUTY
+ *  86  small row     count | actual frequency, and level
+ * 104  waveform preview
  */
 
 #include "ui.h"
 
+#include "panel.h"
 #include "pulsehw.h"
+#include "ui_format.h"
 
-#include <stdio.h>
+#include <lvgl.h>
 #include <string.h>
+#include <zephyr/device.h>
+#include <zephyr/drivers/display.h>
 
-#define RGB(R, G, B) ((R) << 16 | (G) << 8 | (B))
+#define SCREEN_W 128
 
-#define COL_BG       RGB(0, 0, 0)
-#define COL_TEXT     RGB(255, 255, 255)
-#define COL_SELECTED RGB(255, 200, 0)
-#define COL_TITLE    RGB(0, 160, 255)
-#define COL_RUNNING  RGB(220, 0, 0)
-#define COL_STOPPED  RGB(0, 150, 0)
+#define HEADER_H 18
+#define BIG_Y(n) (20 + 32 * (n))
+#define BIG_H    32
+#define SMALL_Y  86
+#define SMALL_H  16
+#define WAVE_X   4
+#define WAVE_Y   106
+#define WAVE_W   120
+#define WAVE_H   20
 
-/* 6x10 font on 128 px */
-#define LINE_CHARS 21
-#define LINE_X     1
-#define Y_TITLE    2
-#define Y_LINE(n)  (20 + 14 * (n))
-#define Y_STATUS   111
+#define COL_BG        lv_color_hex(0x000000)
+#define COL_TEXT      lv_color_hex(0xFFFFFF)
+#define COL_DIM       lv_color_hex(0x8A8F98)
+#define COL_HDR_IDLE  lv_color_hex(0x1E3A5F)
+#define COL_HDR_RUN   lv_color_hex(0xC62828)
+#define COL_EDIT_BG   lv_color_hex(0x3A2E00)
+#define COL_EDIT      lv_color_hex(0xFFD54F)
+#define COL_ARM       lv_color_hex(0xFFB300)
+#define COL_INV       lv_color_hex(0x26C6DA)
+#define COL_WAVE_IDLE lv_color_hex(0x4FC3F7)
+#define COL_WAVE_RUN  lv_color_hex(0x66FF66)
 
-/*
- * Render @p value following @p pattern: every 'd' takes the next digit,
- * most significant first, anything else is copied. The digit of weight
- * @p cursor (1, 10, 100, ...) is replaced by '_' when @p blank is set.
+/* trimmed fonts (src/fonts/ui_fonts_conf.h); scripts/gen_fonts.sh lists
+ * the characters they hold
  */
-static char *fmt_digits(char *out, const char *pattern, uint32_t value, uint32_t cursor,
-			bool blank)
-{
-	uint32_t weight = 1;
+#define FONT_SMALL (&ui_font_12)
+#define FONT_BIG   (&ui_font_20)
 
-	for (const char *p = pattern; *p != '\0'; p++) {
-		if (*p == 'd') {
-			weight *= 10;
-		}
+#define TEXT_MAX 24
+
+struct field {
+	lv_obj_t *box;
+	lv_obj_t *name;
+	lv_obj_t *value;
+	char text[TEXT_MAX];
+	int cursor; /* index of the edited digit, -1 for none */
+	bool edited;
+};
+
+static struct {
+	lv_obj_t *header;
+	lv_obj_t *title;
+	lv_obj_t *chip_arm;
+	lv_obj_t *chip_inv;
+	struct field big[2];
+	struct field small_left;
+	struct field small_right;
+	lv_obj_t *wave;
+	lv_point_precise_t wave_pts[UI_WAVE_MAX_POINTS];
+
+	/* last drawn state, to only touch what changed */
+	int mode;
+	int running;
+	int armed;
+	int inverted;
+	uint32_t wave_key[4];
+	bool ready;
+} ui = {.mode = -1, .running = -1, .armed = -1, .inverted = -1};
+
+static lv_obj_t *box_create(lv_obj_t *parent, int x, int y, int w, int h)
+{
+	lv_obj_t *obj = lv_obj_create(parent);
+
+	lv_obj_remove_style_all(obj);
+	lv_obj_set_pos(obj, x, y);
+	lv_obj_set_size(obj, w, h);
+	lv_obj_set_style_radius(obj, 3, 0);
+	lv_obj_set_style_bg_color(obj, COL_EDIT_BG, 0);
+	lv_obj_remove_flag(obj, LV_OBJ_FLAG_SCROLLABLE);
+	return obj;
+}
+
+static lv_obj_t *label_create(lv_obj_t *parent, const lv_font_t *font, lv_color_t color)
+{
+	lv_obj_t *label = lv_label_create(parent);
+
+	lv_obj_set_style_text_font(label, font, 0);
+	lv_obj_set_style_text_color(label, color, 0);
+	lv_label_set_text_static(label, "");
+	/* cursor digit: inverted colours */
+	lv_obj_set_style_bg_color(label, COL_EDIT, LV_PART_SELECTED);
+	lv_obj_set_style_text_color(label, COL_BG, LV_PART_SELECTED);
+	return label;
+}
+
+static lv_obj_t *chip_create(lv_obj_t *parent, const char *text, lv_color_t color)
+{
+	lv_obj_t *chip = label_create(parent, FONT_SMALL, COL_BG);
+
+	lv_label_set_text_static(chip, text);
+	lv_obj_set_style_bg_color(chip, color, 0);
+	lv_obj_set_style_bg_opa(chip, LV_OPA_COVER, 0);
+	lv_obj_set_style_radius(chip, 3, 0);
+	lv_obj_set_style_pad_hor(chip, 3, 0);
+	lv_obj_add_flag(chip, LV_OBJ_FLAG_HIDDEN);
+	return chip;
+}
+
+static void big_field_create(struct field *f, lv_obj_t *scr, int y)
+{
+	f->box = box_create(scr, 0, y, SCREEN_W, BIG_H);
+	f->name = label_create(f->box, FONT_SMALL, COL_DIM);
+	lv_obj_align(f->name, LV_ALIGN_TOP_LEFT, 4, 1);
+	f->value = label_create(f->box, FONT_BIG, COL_TEXT);
+	lv_obj_align(f->value, LV_ALIGN_BOTTOM_RIGHT, -4, 0);
+}
+
+static void small_field_create(struct field *f, lv_obj_t *scr, int x, int w)
+{
+	f->box = box_create(scr, x, SMALL_Y, w, SMALL_H);
+	f->name = label_create(f->box, FONT_SMALL, COL_DIM);
+	lv_obj_align(f->name, LV_ALIGN_LEFT_MID, 4, 0);
+	f->value = label_create(f->box, FONT_SMALL, COL_TEXT);
+	lv_obj_align(f->value, LV_ALIGN_RIGHT_MID, -4, 0);
+}
+
+static void field_set_name(struct field *f, const char *name)
+{
+	lv_label_set_text_static(f->name, name);
+}
+
+static void field_set(struct field *f, const char *text, int cursor, bool edited)
+{
+	if (f->edited == edited && f->cursor == cursor && strcmp(f->text, text) == 0) {
+		return;
 	}
-	weight /= 10;
 
-	for (const char *p = pattern; *p != '\0'; p++) {
-		if (*p == 'd') {
-			*out++ = (blank && weight == cursor) ? '_' : (char)('0' + (value / weight) % 10);
-			weight /= 10;
-		} else {
-			*out++ = *p;
-		}
-	}
-	*out = '\0';
-	return out;
-}
+	strncpy(f->text, text, sizeof(f->text) - 1);
+	f->text[sizeof(f->text) - 1] = '\0';
+	f->cursor = cursor;
+	f->edited = edited;
 
-/* Draw one padded line, highlighted if it is the setting being edited. */
-static void draw_line(int line, bool selected, const char *text)
-{
-	char buf[LINE_CHARS + 1];
+	lv_label_set_text(f->value, f->text);
+	lv_obj_set_style_bg_opa(f->box, edited ? LV_OPA_COVER : LV_OPA_TRANSP, 0);
+	lv_obj_set_style_text_color(f->value, edited ? COL_EDIT : COL_TEXT, 0);
+	lv_obj_set_style_text_color(f->name, edited ? COL_EDIT : COL_DIM, 0);
 
-	snprintf(buf, sizeof(buf), "%-*s", LINE_CHARS, text);
-	UG_SetBackcolor(COL_BG);
-	UG_SetForecolor(selected ? COL_SELECTED : COL_TEXT);
-	UG_PutString(LINE_X, Y_LINE(line), buf);
-}
-
-/* "<label><value>" line for a digit edited setting */
-static void draw_setting(const struct system_state *state, int line, enum system_setting setting,
-			 const char *label, const char *pattern, uint32_t value, bool blink)
-{
-	char buf[LINE_CHARS + 1];
-	uint32_t cursor;
-	bool selected = state->get_adjust_setting(&cursor) == setting;
-	char *p = buf + strlen(strcpy(buf, label));
-
-	fmt_digits(p, pattern, value, cursor, selected && blink);
-	draw_line(line, selected, buf);
-}
-
-static void draw_count(const struct system_state *state, int line, bool blink)
-{
-	uint32_t cursor;
-	bool selected = state->get_adjust_setting(&cursor) == COUNT;
-
-	if (state->get_count() == 0 && !selected) {
-		draw_line(line, false, "Count  cont.");
+	if (edited && cursor >= 0) {
+		lv_label_set_text_selection_start(f->value, cursor);
+		lv_label_set_text_selection_end(f->value, cursor + 1);
 	} else {
-		draw_setting(state, line, COUNT, "Count  ", "dddd", state->get_count(), blink);
+		lv_label_set_text_selection_start(f->value, LV_DRAW_LABEL_NO_TXT_SEL);
+		lv_label_set_text_selection_end(f->value, LV_DRAW_LABEL_NO_TXT_SEL);
 	}
 }
 
-static void draw_actual_freq(const struct system_state *state, int line)
+typedef void (*fmt_fn)(char *out, size_t len, uint32_t value);
+
+/* Readable form normally, fixed digits with a cursor while edited. */
+static void show_setting(const struct system_state *state, struct field *f,
+			 enum system_setting setting, uint32_t value, fmt_fn readable,
+			 const char *pattern)
 {
-	char buf[LINE_CHARS + 1] = "";
+	char text[TEXT_MAX];
+	uint32_t pos;
+	bool edited = state->get_adjust_setting(&pos) == setting;
+	int cursor = -1;
+
+	if (edited) {
+		cursor = ui_fmt_digits(text, sizeof(text), pattern, value, pos);
+	} else {
+		readable(text, sizeof(text), value);
+	}
+	field_set(f, text, cursor, edited);
+}
+
+static void show_actual_freq(const struct system_state *state, struct field *f)
+{
+	char text[TEXT_MAX] = "";
 	uint64_t actual = pulsehw_pwm_actual_mhz();
 
 	if (actual != (uint64_t)state->get_frequency() * 1000) {
-		snprintf(buf, sizeof(buf), "  is %6u.%03u Hz", (unsigned int)(actual / 1000),
-			 (unsigned int)(actual % 1000));
+		text[0] = '~';
+		ui_fmt_freq_mhz(text + 1, sizeof(text) - 1, actual);
 	}
-	draw_line(line, false, buf);
+	field_set(f, text, -1, false);
 }
 
-static void draw_title(const struct system_state *state)
+static void show_header(const struct system_state *state)
 {
-	char buf[LINE_CHARS + 1];
+	int mode = state->get_mode();
+	int running = state->get_active();
+	int armed = state->get_armed();
+	int inverted = state->get_inverted();
 
-	snprintf(buf, sizeof(buf), "%-*s", LINE_CHARS,
-		 state->get_mode() == PULSE ? "    PULSE GENERATOR" : "        PWM");
-	UG_SetBackcolor(COL_BG);
-	UG_SetForecolor(COL_TITLE);
-	UG_PutString(LINE_X, Y_TITLE, buf);
-}
-
-static void draw_status(const struct system_state *state, bool force)
-{
-	static int last = -1;
-	int now = state->get_active() | state->get_armed() << 1 | state->get_inverted() << 2;
-	UG_COLOR bg = state->get_active() ? COL_RUNNING : COL_STOPPED;
-	char buf[LINE_CHARS + 1];
-
-	if (now == last && !force) {
+	if (mode == ui.mode && running == ui.running && armed == ui.armed &&
+	    inverted == ui.inverted) {
 		return;
 	}
-	last = now;
 
-	snprintf(buf, sizeof(buf), "%-8s %-4s%s", state->get_active() ? "RUNNING" : "STOPPED",
-		 state->get_armed() ? "ARM" : "", state->get_inverted() ? "INV" : "");
+	lv_label_set_text_static(ui.title, mode == PULSE ? (running ? LV_SYMBOL_PLAY " PULSE"
+								    : LV_SYMBOL_STOP " PULSE")
+							 : (running ? LV_SYMBOL_PLAY " PWM"
+								    : LV_SYMBOL_STOP " PWM"));
+	lv_obj_set_style_bg_color(ui.header, running ? COL_HDR_RUN : COL_HDR_IDLE, 0);
+	lv_obj_set_style_line_color(ui.wave, running ? COL_WAVE_RUN : COL_WAVE_IDLE, 0);
 
-	UG_FillFrame(0, 108, 127, 127, bg);
-	UG_SetBackcolor(bg);
-	UG_SetForecolor(COL_TEXT);
-	UG_PutString(4, Y_STATUS + 2, buf);
+	if (armed) {
+		lv_obj_remove_flag(ui.chip_arm, LV_OBJ_FLAG_HIDDEN);
+	} else {
+		lv_obj_add_flag(ui.chip_arm, LV_OBJ_FLAG_HIDDEN);
+	}
+	if (inverted) {
+		lv_obj_remove_flag(ui.chip_inv, LV_OBJ_FLAG_HIDDEN);
+		lv_obj_align_to(ui.chip_arm, ui.chip_inv, LV_ALIGN_OUT_LEFT_MID, -3, 0);
+	} else {
+		lv_obj_add_flag(ui.chip_inv, LV_OBJ_FLAG_HIDDEN);
+		lv_obj_align(ui.chip_arm, LV_ALIGN_RIGHT_MID, -3, 0);
+	}
+
+	if (mode != ui.mode) {
+		field_set_name(&ui.big[0], mode == PULSE ? "ON" : "FREQUENCY");
+		field_set_name(&ui.big[1], mode == PULSE ? "OFF" : "DUTY");
+		field_set_name(&ui.small_left, mode == PULSE ? "N" : "");
+	}
+
+	ui.mode = mode;
+	ui.running = running;
+	ui.armed = armed;
+	ui.inverted = inverted;
 }
 
-void ui_init(UG_GUI *gui)
+static void show_wave(uint32_t high, uint32_t low, uint32_t count, bool inverted)
 {
-	(void)gui;
+	struct ui_point pts[UI_WAVE_MAX_POINTS];
+	uint32_t key[4] = {high, low, count, inverted};
+	size_t n;
 
-	UG_FontSelect(&FONT_6X10);
-	UG_SetBackcolor(COL_BG);
-	UG_SetForecolor(COL_TEXT);
-	UG_FontSetHSpace(0);
+	if (memcmp(key, ui.wave_key, sizeof(key)) == 0) {
+		return;
+	}
+	memcpy(ui.wave_key, key, sizeof(key));
+
+	n = ui_wave_build(pts, ARRAY_SIZE(pts), WAVE_W, WAVE_H, high, low, count, inverted);
+	for (size_t i = 0; i < n; i++) {
+		ui.wave_pts[i].x = pts[i].x;
+		ui.wave_pts[i].y = pts[i].y;
+	}
+	lv_line_set_points_mutable(ui.wave, ui.wave_pts, n);
+}
+
+int ui_init(void)
+{
+	const struct device *display = DEVICE_DT_GET(DT_CHOSEN(zephyr_display));
+	lv_obj_t *scr = lv_screen_active();
+	int ret;
+
+	if (!device_is_ready(display)) {
+		return -ENODEV;
+	}
+
+	ret = panel_init();
+	if (ret < 0) {
+		return ret;
+	}
+
+	/* the SSD1351 takes the high byte of each pixel first */
+	lv_display_set_color_format(lv_display_get_default(), LV_COLOR_FORMAT_RGB565_SWAPPED);
+
+	lv_obj_set_style_bg_color(scr, COL_BG, 0);
+	lv_obj_set_style_bg_opa(scr, LV_OPA_COVER, 0);
+	lv_obj_remove_flag(scr, LV_OBJ_FLAG_SCROLLABLE);
+
+	ui.header = box_create(scr, 0, 0, SCREEN_W, HEADER_H);
+	lv_obj_set_style_radius(ui.header, 0, 0);
+	lv_obj_set_style_bg_opa(ui.header, LV_OPA_COVER, 0);
+	ui.title = label_create(ui.header, FONT_SMALL, COL_TEXT);
+	lv_obj_align(ui.title, LV_ALIGN_LEFT_MID, 4, 0);
+	ui.chip_inv = chip_create(ui.header, "INV", COL_INV);
+	lv_obj_align(ui.chip_inv, LV_ALIGN_RIGHT_MID, -3, 0);
+	ui.chip_arm = chip_create(ui.header, "ARM", COL_ARM);
+	lv_obj_align(ui.chip_arm, LV_ALIGN_RIGHT_MID, -3, 0);
+
+	big_field_create(&ui.big[0], scr, BIG_Y(0));
+	big_field_create(&ui.big[1], scr, BIG_Y(1));
+	small_field_create(&ui.small_left, scr, 0, 78);
+	small_field_create(&ui.small_right, scr, 78, SCREEN_W - 78);
+
+	ui.wave = lv_line_create(scr);
+	lv_obj_set_pos(ui.wave, WAVE_X, WAVE_Y);
+	lv_obj_set_size(ui.wave, WAVE_W, WAVE_H);
+	lv_obj_set_style_line_width(ui.wave, 2, 0);
+	lv_obj_set_style_line_rounded(ui.wave, false, 0);
+
+	ret = display_blanking_off(display);
+	ui.ready = ret == 0;
+	return ret;
 }
 
 void ui_update(const struct system_state *state)
 {
-	static bool blink;
-	static int old_mode = -1;
-	bool force = false;
-
-	if (old_mode != (int)state->get_mode()) {
-		UG_FillFrame(0, 0, 127, 107, COL_BG);
-		old_mode = state->get_mode();
-		force = true;
+	if (!ui.ready) {
+		return;
 	}
 
-	blink = !blink;
-
-	draw_title(state);
+	show_header(state);
 
 	if (state->get_mode() == PULSE) {
-		draw_setting(state, 0, PULSE_TIME, "On     ", "dd.ddddd s", state->get_pulse_time(),
-			     blink);
-		draw_setting(state, 1, PAUSE_TIME, "Off    ", "dd.ddddd s", state->get_pause_time(),
-			     blink);
-		draw_count(state, 2, blink);
+		show_setting(state, &ui.big[0], PULSE_TIME, state->get_pulse_time(), ui_fmt_time,
+			     UI_PAT_TIME);
+		show_setting(state, &ui.big[1], PAUSE_TIME, state->get_pause_time(), ui_fmt_time,
+			     UI_PAT_TIME);
+		show_setting(state, &ui.small_left, COUNT, state->get_count(), ui_fmt_count,
+			     UI_PAT_COUNT);
+		show_wave(state->get_pulse_time(), state->get_pause_time(), state->get_count(),
+			  state->get_inverted());
 	} else {
-		draw_setting(state, 0, FREQUENCY, "Freq   ", "dddddd Hz", state->get_frequency(),
-			     blink);
-		draw_actual_freq(state, 1);
-		draw_setting(state, 2, DUTY, "Duty   ", "ddd %", state->get_duty(), blink);
+		show_setting(state, &ui.big[0], FREQUENCY, state->get_frequency(), ui_fmt_freq,
+			     UI_PAT_FREQ);
+		show_setting(state, &ui.big[1], DUTY, state->get_duty(), ui_fmt_duty, UI_PAT_DUTY);
+		show_actual_freq(state, &ui.small_left);
+		show_wave(state->get_duty(), 100 - state->get_duty(), 0, state->get_inverted());
 	}
 
 	/* get_level() is in mV, the setting in 10 mV steps */
-	draw_setting(state, 3, LEVEL, "Level  ", "d.dd V", state->get_level() / 10, blink);
-	draw_status(state, force);
+	show_setting(state, &ui.small_right, LEVEL, state->get_level() / 10, ui_fmt_level,
+		     UI_PAT_LEVEL);
+}
+
+uint32_t ui_process(void)
+{
+	if (!ui.ready) {
+		return UINT32_MAX;
+	}
+	return lv_timer_handler();
 }
