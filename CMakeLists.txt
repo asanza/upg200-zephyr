@@ -29,6 +29,9 @@ target_sources(app PRIVATE
   src/pulse_engine.c
   src/seq.c
   src/seq_catalog.c
+  src/seq_image.c
+  src/seq_store.c
+  src/seq_shell.c
   src/statemgr.c
   src/ui.c
   src/ui_format.c

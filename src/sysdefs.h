@@ -50,6 +50,7 @@ extern "C"
         EVT_ENC_PUSH,
         EVT_OUTPUT_ACTIVE,
         EVT_OUTPUT_INACTIVE,
+        EVT_SEQ_CHANGED,
     };
 
     /* What the caller has to do with the output after an event. */

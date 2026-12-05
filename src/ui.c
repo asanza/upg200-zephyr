@@ -286,14 +286,17 @@ static void show_header(const struct system_state *state)
 
 static void show_seq(const struct system_state *state)
 {
-	const struct seq *seq = seq_catalog_get(state->get_sequence());
+	const struct seq *seq;
 	uint32_t pos;
 	char text[TEXT_MAX];
 	int err;
 	const struct seq_play *play = pulsehw_seq_play(&err);
 
+	seq_catalog_lock();
+	seq = seq_catalog_get(state->get_sequence());
 	field_set(&ui.big[0], seq != NULL ? seq->name : "", -1,
 		  state->get_adjust_setting(&pos) == SEQUENCE);
+	seq_catalog_unlock();
 
 	if (err == 0 && play->type == SEQ_TYPE_TABLE) {
 		field_set_name(&ui.big[1], "FREQUENCY");

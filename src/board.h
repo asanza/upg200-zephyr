@@ -26,7 +26,8 @@ enum board_evt {
 	KEY_TA2_LONG,
 	KEY_TA6_LONG,
 	OUTPUT_INACTIVE,
-	OUTPUT_ACTIVE
+	OUTPUT_ACTIVE,
+	SEQ_CATALOG_CHANGED, /* stored sequence added or removed */
 };
 
 enum board_led {

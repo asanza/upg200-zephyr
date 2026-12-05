@@ -253,6 +253,10 @@ static enum state_action update(enum system_event evt, void *args)
     case EVT_OUTPUT_INACTIVE:
         state.active = false;
         break;
+    case EVT_SEQ_CHANGED:
+        /* select the stored sequence (entry 0), or the first built-in */
+        state.parameters.sequence = 0;
+        return ACTION_STOP;
     case EVT_KEY_MODE:
         state.mode = (state.mode + 1) % MODE_COUNT;
         state.adjust_setting = NONE;
