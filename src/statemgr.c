@@ -12,7 +12,8 @@ struct limits
 struct priv_state
 {
     bool active;
-    bool output;
+    bool armed;
+    bool inverted;
     uint32_t position;
     enum error error;
     enum mode mode;
@@ -23,15 +24,15 @@ struct priv_state
 static struct priv_state state;
 
 static const struct limits limits = {
-    .max.count = 999,
-    .max.duty = 99,
-    .max.frequency = 999999,
+    .max.count = 9999,
+    .max.duty = 100,
+    .max.frequency = 500000,
     .max.level = 600,
     .max.pulse_time = 9999999,
     .max.pause_time = 9999999,
 
-    .min.count = 1,
-    .min.duty = 1,
+    .min.count = 0,
+    .min.duty = 0,
     .min.frequency = 1,
     .min.level = 200,
     .min.pulse_time = 1,
@@ -43,9 +44,14 @@ static bool get_active(void)
     return state.active;
 }
 
-static bool get_output(void)
+static bool get_armed(void)
 {
-    return state.output;
+    return state.armed;
+}
+
+static bool get_inverted(void)
+{
+    return state.inverted;
 }
 
 static enum error get_error(void)
@@ -181,64 +187,68 @@ static void adjust_setting(struct priv_state *st, enum system_setting set)
         lim_max = 0;
         break;
     }
-    st->position *= 10;
-    if (st->position > (lim_max))
-    {
-        st->adjust_setting = NONE;
-        st->position = 0;
-        return;
-    }
     if (st->adjust_setting != set)
     {
         st->adjust_setting = set;
         st->position = 1;
         return;
     }
+    /* next digit, deselect after the most significant one */
+    st->position *= 10;
+    if (st->position > lim_max)
+    {
+        st->adjust_setting = NONE;
+        st->position = 0;
+    }
 }
 
-static void update(enum system_event evt, void *args)
+static enum state_action update(enum system_event evt, void *args)
 {
-    if (evt != EVT_ENC_PUSH && evt != EVT_ENC_DOWN && evt != EVT_ENC_UP)
-    {
-        state.active = false;
-    }
     switch (evt)
     {
+    case EVT_OUTPUT_ACTIVE:
+        state.active = true;
+        break;
     case EVT_OUTPUT_INACTIVE:
         state.active = false;
         break;
     case EVT_KEY_MODE:
         state.mode = !state.mode;
         state.adjust_setting = NONE;
-        break;
+        return ACTION_STOP;
     case EVT_KEY_FREQ:
         if (state.mode == PWM)
         {
+            /* PWM follows changes live */
             adjust_setting(&state, FREQUENCY);
+            break;
         }
-        else
-        {
-            adjust_setting(&state, PULSE_TIME);
-        }
-        break;
+        adjust_setting(&state, PULSE_TIME);
+        return ACTION_STOP;
     case EVT_KEY_DUTY:
         if (state.mode == PWM)
         {
             adjust_setting(&state, DUTY);
+            break;
         }
-        else
-        {
-            adjust_setting(&state, PAUSE_TIME);
-        }
-        break;
+        adjust_setting(&state, PAUSE_TIME);
+        return ACTION_STOP;
     case EVT_KEY_COUNT:
         if (state.mode == PULSE)
         {
             adjust_setting(&state, COUNT);
+            return ACTION_STOP;
         }
         break;
     case EVT_KEY_LEVEL:
+        /* the level follows changes live */
         adjust_setting(&state, LEVEL);
+        break;
+    case EVT_KEY_ARM:
+        state.armed = !state.armed;
+        break;
+    case EVT_KEY_INVERT:
+        state.inverted = !state.inverted;
         break;
     case EVT_ENC_DOWN:
         adjust_value(&state, EVT_ENC_DOWN);
@@ -248,11 +258,11 @@ static void update(enum system_event evt, void *args)
         break;
     case EVT_ENC_PUSH:
         state.adjust_setting = NONE;
-        state.active = !state.active;
-        break;
+        return ACTION_START_STOP;
     default:
         break;
     }
+    return ACTION_NONE;
 }
 
 static void load_state(struct priv_state *st)
@@ -262,46 +272,46 @@ static void load_state(struct priv_state *st)
     st->parameters.duty = 50;
     st->parameters.pulse_time = 1000;
     st->parameters.pause_time = 1000;
+    st->parameters.count = 0;
     st->adjust_setting = NONE;
-    st->output = false;
 }
 
-void set_param(enum system_setting param, uint32_t value)
+static void set_param(enum system_setting param, uint32_t value)
 {
     switch (param)
     {
     case PAUSE_TIME:
-        if (value < limits.max.pause_time)
+        if (value <= limits.max.pause_time)
         {
             state.parameters.pause_time = value;
         }
         break;
     case PULSE_TIME:
-        if (value < limits.max.pulse_time)
+        if (value <= limits.max.pulse_time)
         {
             state.parameters.pulse_time = value;
         }
         break;
     case LEVEL:
-        if (value < limits.max.level)
+        if (value <= limits.max.level)
         {
             state.parameters.level = value;
         }
         break;
     case COUNT:
-        if (value < limits.max.count)
+        if (value <= limits.max.count)
         {
             state.parameters.count = value;
         }
         break;
     case FREQUENCY:
-        if (value < limits.max.frequency)
+        if (value <= limits.max.frequency)
         {
             state.parameters.frequency = value;
         }
         break;
     case DUTY:
-        if (value < limits.max.duty)
+        if (value <= limits.max.duty)
         {
             state.parameters.duty = value;
         }
@@ -313,7 +323,8 @@ void set_param(enum system_setting param, uint32_t value)
 
 static const struct system_state _systate = {
     .get_active = get_active,
-    .get_output = get_output,
+    .get_armed = get_armed,
+    .get_inverted = get_inverted,
     .get_error = get_error,
     .set_error = set_error,
     .get_mode = get_mode,

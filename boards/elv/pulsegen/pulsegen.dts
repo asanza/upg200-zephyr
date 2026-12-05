@@ -42,7 +42,7 @@
 	 * Front panel keys. There are no external pull-ups, only 100n
 	 * debounce caps to GND, so the internal pull-ups are required.
 	 */
-	gpio_keys {
+	gpio_keys: gpio_keys {
 		compatible = "gpio-keys";
 		debounce-interval-ms = <20>;
 
@@ -84,6 +84,35 @@
 		};
 	};
 
+	/*
+	 * Long press on TA2 (High-Level) and TA6 (Start/Menu). Short presses
+	 * are reported on release with the original code.
+	 */
+	longpress: longpress {
+		input = <&gpio_keys>;
+		compatible = "zephyr,input-longpress";
+		input-codes = <INPUT_KEY_2>, <INPUT_KEY_ENTER>;
+		short-codes = <INPUT_KEY_2>, <INPUT_KEY_ENTER>;
+		long-codes = <INPUT_KEY_F2>, <INPUT_KEY_F6>;
+		long-delay-ms = <1000>;
+	};
+
+	/*
+	 * Pulse output on PC8 = TIM3_CH3 (full remap). R4 pulls it up to
+	 * +Uvar (2..5 V), so it must be open drain (PC8 is 5 V tolerant).
+	 * Buffered by IC3 to "Digital Out" (non inverting) and T1 to "OC Out".
+	 *
+	 * BU2 "Trigger In" (via R12/C7, R1 pull-up) on PB0. PB0 is only a
+	 * TIM3 input under another remap, so it is handled as an interrupt.
+	 */
+	pulse_output: pulse-output {
+		compatible = "elv,upg200-pulse-output";
+		timer = <&timers3>;
+		trigger-gpios = <&gpiob 0 GPIO_ACTIVE_LOW>;
+		pinctrl-0 = <&tim3_ch3_remap3_pwm_out_pc8>;
+		pinctrl-names = "default";
+	};
+
 	/* DR1 incremental encoder: A on PB15, B on PB14, common to GND */
 	encoder: encoder {
 		compatible = "gpio-qdec";
@@ -102,17 +131,6 @@
 	zephyr,user {
 		/* T7 self-holding power switch, must be driven high at boot */
 		hold-gpios = <&gpiob 1 GPIO_ACTIVE_HIGH>;
-
-		/*
-		 * Pulse output. Pulled up to +Uvar (2..5 V) by R4, so the pin
-		 * must be open drain (PC8 is 5 V tolerant). Buffered by IC3 to
-		 * "Digital Out" (non inverting) and T1 to "OC Out".
-		 * Alternate function: TIM3_CH3 (full remap).
-		 */
-		signal-gpios = <&gpioc 8 (GPIO_ACTIVE_HIGH | GPIO_OPEN_DRAIN)>;
-
-		/* BU2 "Trigger In", via R12/C7 and R1 pull-up. TIM3_CH3 remap2. */
-		trigger-gpios = <&gpiob 0 GPIO_ACTIVE_LOW>;
 
 		/* DAC out sets +Uvar = 2 x Vdac (IC5A) */
 		io-channels = <&dac1 1>;
@@ -181,4 +199,8 @@
 	pinctrl-0 = <&dac_out1_pa4>;
 	pinctrl-names = "default";
 	status = "okay";
+};
+
+&tim3_ch3_remap3_pwm_out_pc8 {
+	drive-open-drain;
 };

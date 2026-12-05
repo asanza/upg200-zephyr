@@ -23,7 +23,8 @@ enum board_evt {
 	KEY_TA4,
 	KEY_TA5,
 	KEY_TA6,
-	KEY_TA7,
+	KEY_TA2_LONG,
+	KEY_TA6_LONG,
 	OUTPUT_INACTIVE,
 	OUTPUT_ACTIVE
 };
@@ -35,6 +36,9 @@ enum board_led {
 
 /* Latch the power supply on and set up the LEDs. */
 int board_init(void);
+
+/* Queue an event, callable from ISRs. */
+void board_post_event(enum board_evt evt);
 
 /* Wait up to @p timeout for the next front panel event. */
 int board_get_event(enum board_evt *evt, k_timeout_t timeout);

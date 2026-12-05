@@ -23,9 +23,12 @@ static const struct gpio_dt_spec leds[] = {
 	[LED_RED] = GPIO_DT_SPEC_GET(DT_ALIAS(led1), gpios),
 };
 
+/* TA2 and TA6 come through the long press filter, the others directly */
+static const struct device *const longpress = DEVICE_DT_GET(DT_NODELABEL(longpress));
+
 K_MSGQ_DEFINE(board_events, sizeof(enum board_evt), 16, 4);
 
-static void post(enum board_evt evt)
+void board_post_event(enum board_evt evt)
 {
 	if (k_msgq_put(&board_events, &evt, K_NO_WAIT) != 0) {
 		LOG_WRN("event queue full, dropped %d", evt);
@@ -43,24 +46,36 @@ static void input_cb(struct input_event *evt, void *user_data)
 			return;
 		}
 
+		bool filtered = evt->dev == longpress;
+
 		switch (evt->code) {
 		case INPUT_KEY_1:
-			post(KEY_TA1);
+			board_post_event(KEY_TA1);
 			break;
 		case INPUT_KEY_2:
-			post(KEY_TA2);
+			if (filtered) {
+				board_post_event(KEY_TA2);
+			}
+			break;
+		case INPUT_KEY_F2:
+			board_post_event(KEY_TA2_LONG);
 			break;
 		case INPUT_KEY_3:
-			post(KEY_TA3);
+			board_post_event(KEY_TA3);
 			break;
 		case INPUT_KEY_4:
-			post(KEY_TA4);
+			board_post_event(KEY_TA4);
 			break;
 		case INPUT_KEY_5:
-			post(KEY_TA5);
+			board_post_event(KEY_TA5);
 			break;
 		case INPUT_KEY_ENTER:
-			post(KEY_TA6);
+			if (filtered) {
+				board_post_event(KEY_TA6);
+			}
+			break;
+		case INPUT_KEY_F6:
+			board_post_event(KEY_TA6_LONG);
 			break;
 		default:
 			break;
@@ -69,7 +84,7 @@ static void input_cb(struct input_event *evt, void *user_data)
 		enum board_evt dir = evt->value > 0 ? ENCODER_RIGHT : ENCODER_LEFT;
 
 		for (int i = abs(evt->value); i > 0; i--) {
-			post(dir);
+			board_post_event(dir);
 		}
 	}
 }

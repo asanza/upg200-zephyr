@@ -11,8 +11,11 @@ extern "C"
 
     struct system_state
     {
+        /* output is running */
         bool (*get_active)(void);
-        bool (*get_output)(void);
+        /* trigger input enabled */
+        bool (*get_armed)(void);
+        bool (*get_inverted)(void);
         enum error (*get_error)(void);
         void (*set_error)(enum error error);
         enum mode (*get_mode)(void);
@@ -30,7 +33,7 @@ extern "C"
          * digit, 100 = third digit, etc.
          */
         enum system_setting (*get_adjust_setting)(uint32_t *position);
-        void (*update)(enum system_event evt, void *args);
+        enum state_action (*update)(enum system_event evt, void *args);
         void (*set_parameter)(enum system_setting param, uint32_t value);
     };
 
